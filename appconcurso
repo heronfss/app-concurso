@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentePRO — Agente Tributário Angra dos Reis</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e1a;--bg2:#111827;--card:#161d2e;--gold:#f4b942;--gold2:#e8a320;--cyan:#22d3ee;--green:#34d399;--red:#f87171;--purple:#a78bfa;--text:#f1f5f9;--muted:#64748b;--border:rgba(244,185,66,0.18);--glow:0 0 30px rgba(244,185,66,0.25)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes emblemPop{from{opacity:0;transform:scale(0.3)}to{opacity:1;transform:scale(1)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.4s forwards}
+
+/* ===== SPLASH ===== */
+#splash{flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a2540 0%,#0a0e1a 70%);position:relative;overflow:hidden}
+.splash-emblem{width:120px;height:120px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),var(--gold2),var(--gold));display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:var(--glow),0 0 60px rgba(244,185,66,0.4);animation:emblemPop 0.8s cubic-bezier(.34,1.56,.64,1) forwards,float 4s ease-in-out infinite 1s;opacity:0;margin-bottom:32px}
+.splash-title{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;background:linear-gradient(135deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:fadeUp 0.7s 0.5s forwards;letter-spacing:-1px;text-align:center}
+.splash-sub{color:var(--muted);font-size:14px;margin-top:8px;text-align:center;opacity:0;animation:fadeUp 0.7s 0.8s forwards}
+.splash-bar-wrap{width:260px;height:6px;background:rgba(255,255,255,0.08);border-radius:99px;margin-top:48px;overflow:hidden;opacity:0;animation:fadeUp 0.5s 1s forwards}
+.splash-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:99px;transition:width .05s linear}
+.splash-loading{color:var(--muted);font-size:12px;margin-top:12px;opacity:0;animation:fadeUp 0.5s 1s forwards}
+
+/* ===== LOGIN ===== */
+#login{align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0e1a 0%,#0f1629 50%,#0a0e1a 100%)}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:48px 40px;width:440px;max-width:95vw;box-shadow:0 0 0 1px rgba(244,185,66,0.05),0 24px 60px rgba(0,0,0,0.5);animation:cardIn 0.6s cubic-bezier(.34,1.2,.64,1)}
+.login-badge{font-size:40px;text-align:center;margin-bottom:8px}
+.login-title{font-size:26px;font-weight:800;text-align:center;margin-bottom:4px;color:var(--gold)}
+.login-desc{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px}
+.field input,.field select{width:100%;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;transition:border-color .2s,box-shadow .2s;outline:none}
+.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,185,66,0.15)}
+.field select option{background:#1e293b}
+.btn-primary{width:100%;padding:15px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0e1a;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;transition:transform .15s,box-shadow .2s;letter-spacing:.5px;box-shadow:0 4px 20px rgba(244,185,66,0.35);margin-top:8px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(244,185,66,0.5)}
+.login-days{text-align:center;margin-top:24px;padding:14px;background:rgba(244,185,66,0.07);border-radius:12px;border:1px solid var(--border)}
+.login-days span{font-size:22px;font-weight:800;color:var(--gold);font-family:'Syne',sans-serif}
+.login-days p{font-size:12px;color:var(--muted)}
+
+/* ===== PET CREATOR ===== */
+#pet-creator{align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#1a1040 0%,#0a0e1a 70%);overflow-y:auto;padding:20px}
+.creator-card{background:var(--card);border:1px solid rgba(167,139,250,0.3);border-radius:28px;padding:36px;width:600px;max-width:95vw;animation:cardIn 0.6s ease}
+.creator-title{font-size:22px;font-weight:800;color:var(--purple);text-align:center;margin-bottom:4px}
+.creator-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px}
+.creator-preview{display:flex;justify-content:center;margin-bottom:28px}
+.creator-section{margin-bottom:20px}
+.creator-section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.option-row{display:flex;gap:8px;flex-wrap:wrap}
+.opt-btn{padding:8px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);cursor:pointer;color:var(--text);font-size:13px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.opt-btn:hover{border-color:var(--purple);background:rgba(167,139,250,0.1)}
+.opt-btn.selected{border-color:var(--purple);background:rgba(167,139,250,0.2);color:var(--purple);font-weight:600}
+.color-swatch{width:36px;height:36px;border-radius:10px;border:2.5px solid transparent;cursor:pointer;transition:transform .2s,border-color .2s}
+.color-swatch:hover{transform:scale(1.15)}
+.color-swatch.selected{border-color:white;transform:scale(1.15);box-shadow:0 0 10px rgba(255,255,255,0.4)}
+.pet-name-input{width:100%;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;margin-top:4px}
+.pet-name-input:focus{border-color:var(--purple)}
+.btn-create{width:100%;padding:15px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--purple),#7c3aed);color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:16px;transition:transform .15s,box-shadow .2s;margin-top:16px;box-shadow:0 4px 20px rgba(139,92,246,0.4)}
+.btn-create:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(139,92,246,0.6)}
+
+/* ===== HOME ===== */
+#home{flex-direction:column;background:var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid rgba(255,255,255,0.06);background:var(--card)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0e1a;font-size:16px}
+.user-name{font-weight:600;font-size:15px}
+.user-level{font-size:11px;color:var(--gold)}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.xp-badge{background:rgba(244,185,66,0.12);border:1px solid var(--border);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--gold)}
+.streak-badge{background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.25);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:#f87171}
+.pet-mini-btn{background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.3);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--purple);cursor:pointer;display:flex;align-items:center;gap:6px}
+.pet-mini-btn:hover{background:rgba(167,139,250,0.2)}
+.home-content{flex:1;padding:24px;overflow-y:auto}
+.countdown-card{background:linear-gradient(135deg,#1a2540,#0f1629);border:1px solid var(--border);border-radius:20px;padding:22px 26px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--glow)}
+.countdown-left h2{font-size:20px;font-weight:800;color:var(--gold)}
+.countdown-left p{color:var(--muted);font-size:12px;margin-top:4px}
+.days-left{font-size:52px;font-weight:800;font-family:'Syne',sans-serif;color:var(--gold);line-height:1}
+.days-label{font-size:12px;color:var(--muted);text-align:right}
+.progress-overview{margin-bottom:22px;background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:20px}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px}
+.overall-bar-wrap{background:rgba(255,255,255,0.05);border-radius:99px;height:8px;margin-bottom:8px;overflow:hidden}
+.overall-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:99px;transition:width 1s ease}
+.overall-stats{display:flex;gap:20px;margin-top:12px}
+.stat-item{text-align:center}
+.stat-num{font-size:22px;font-weight:800;color:var(--text);font-family:'Syne',sans-serif}
+.stat-lbl{font-size:11px;color:var(--muted)}
+.disciplines-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.disc-card{background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:20px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.disc-card:hover{transform:translateY(-4px);border-color:var(--border);box-shadow:var(--glow)}
+.disc-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.disc-topics{font-size:12px;color:var(--muted);margin-bottom:12px}
+.disc-bar-wrap{background:rgba(255,255,255,0.07);border-radius:99px;height:5px;overflow:hidden;margin-bottom:8px}
+.disc-bar{height:100%;border-radius:99px;transition:width 1s ease}
+.disc-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.disc-new-badge{position:absolute;top:14px;right:14px;background:var(--green);color:#0a0e1a;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px}
+
+/* ===== PET WORLD ===== */
+#pet-world{flex-direction:column;background:#0a0e1a;overflow:hidden}
+.world-header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:rgba(0,0,0,0.4);border-bottom:1px solid rgba(167,139,250,0.2);z-index:10}
+.world-scene{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+/* Digital world BG */
+.world-bg{position:absolute;inset:0;background:linear-gradient(180deg,#0a0520 0%,#1a0a40 40%,#0a1a30 70%,#0a1520 100%)}
+.grid-floor{position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(0deg,rgba(34,211,238,0.08) 0%,transparent 100%);background-image:linear-gradient(rgba(34,211,238,0.12) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,0.12) 1px,transparent 1px);background-size:40px 40px;perspective:400px;transform:rotateX(30deg);transform-origin:bottom}
+.world-stars{position:absolute;top:0;left:0;right:0;height:60%}
+.floating-particle{position:absolute;width:4px;height:4px;border-radius:50%;animation:floatParticle linear infinite}
+@keyframes floatParticle{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-20vh) scale(1.5);opacity:0}}
+.world-platform{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);width:220px;height:20px;background:linear-gradient(90deg,rgba(167,139,250,0.3),rgba(34,211,238,0.3),rgba(167,139,250,0.3));border-radius:50%;box-shadow:0 0 30px rgba(167,139,250,0.4),0 0 60px rgba(34,211,238,0.2);filter:blur(1px)}
+.world-platform-solid{position:absolute;bottom:138px;left:50%;transform:translateX(-50%);width:180px;height:12px;background:linear-gradient(90deg,#7c3aed,#22d3ee,#7c3aed);border-radius:50%;opacity:.7}
+.world-pet-container{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);animation:float 3s ease-in-out infinite;z-index:5;cursor:pointer}
+.world-pet-container:hover .world-pet-svg{filter:drop-shadow(0 0 20px var(--purple)) brightness(1.2)}
+.world-pet-shadow{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);width:80px;height:10px;background:rgba(167,139,250,0.3);border-radius:50%;filter:blur(6px)}
+.world-info-panel{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(10,14,26,0.8);border:1px solid rgba(167,139,250,0.3);border-radius:20px;padding:16px 28px;min-width:320px;backdrop-filter:blur(10px)}
+.pet-name-display{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--purple);text-align:center;margin-bottom:10px}
+.hunger-bar-label{font-size:11px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
+.hunger-bar-wrap{height:8px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;margin-bottom:4px}
+.hunger-bar{height:100%;border-radius:99px;transition:width .5s ease}
+.pet-status-msg{font-size:12px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
+.world-decoration{position:absolute;font-size:28px;animation:float 4s ease-in-out infinite}
+.speech-bubble{position:absolute;background:white;color:#0a0e1a;padding:8px 14px;border-radius:12px;border-bottom-left-radius:0;font-size:12px;font-weight:600;white-space:nowrap;display:none;bottom:100%;left:50%;transform:translateX(-20%);margin-bottom:8px;z-index:20;box-shadow:0 4px 16px rgba(0,0,0,0.3)}
+.speech-bubble::after{content:'';position:absolute;bottom:-8px;left:14px;border:4px solid transparent;border-top-color:white}
+.speech-bubble.show{display:block;animation:fadeIn .3s}
+
+/* ===== DISCIPLINE ===== */
+#discipline{flex-direction:column;background:var(--bg)}
+.disc-header{background:var(--card);padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:14px}
+.btn-back{background:rgba(255,255,255,0.07);border:none;cursor:pointer;color:var(--text);padding:8px 14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;display:flex;align-items:center;gap:6px;transition:background .2s}
+.btn-back:hover{background:rgba(255,255,255,0.12)}
+.disc-header-info h2{font-size:19px;font-weight:800}
+.disc-header-info p{font-size:12px;color:var(--muted)}
+.disc-tabs{display:flex;gap:0;padding:0 24px;background:var(--card);border-bottom:1px solid rgba(255,255,255,0.06)}
+.tab-btn{padding:14px 18px;background:none;border:none;cursor:pointer;color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;font-size:13px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.disc-body{flex:1;padding:24px;overflow-y:auto}
+.topics-list{display:flex;flex-direction:column;gap:10px}
+.topic-item{background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px 18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color .2s,transform .2s}
+.topic-item:hover{border-color:var(--border);transform:translateX(4px)}
+.topic-item.completed{border-color:rgba(52,211,153,0.3)}
+.topic-left{display:flex;align-items:center;gap:12px}
+.topic-num{width:34px;height:34px;border-radius:10px;background:rgba(244,185,66,0.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold)}
+.topic-num.done{background:rgba(52,211,153,0.15);color:var(--green)}
+.topic-name{font-weight:600;font-size:14px}
+.topic-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.topic-arrow{color:var(--muted);font-size:18px}
+
+/* ===== CONTENT VIEW ===== */
+#content-view{flex-direction:column;background:var(--bg)}
+.content-header{background:var(--card);padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:14px}
+.content-body{flex:1;padding:24px;overflow-y:auto;max-width:860px;margin:0 auto;width:100%}
+.content-tabs{display:flex;gap:8px;margin-bottom:24px}
+.content-tab{padding:9px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:none;cursor:pointer;color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;font-size:13px;transition:all .2s}
+.content-tab.active{background:var(--gold);color:#0a0e1a;border-color:var(--gold)}
+.prose h3{font-size:19px;color:var(--gold);margin-bottom:10px;margin-top:22px}
+.prose h3:first-child{margin-top:0}
+.prose p{line-height:1.7;color:#cbd5e1;margin-bottom:12px;font-size:15px}
+.prose .highlight{background:rgba(244,185,66,0.1);border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.prose .highlight p{margin:0;color:var(--text)}
+.prose ul{padding-left:18px;margin-bottom:12px}
+.prose li{margin-bottom:5px;color:#cbd5e1;font-size:15px;line-height:1.6}
+.prose .example{background:rgba(34,211,238,0.07);border:1px solid rgba(34,211,238,0.2);border-radius:12px;padding:14px 18px;margin:14px 0}
+.prose .example-label{font-size:11px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.prose strong{color:var(--text)}
+.mindmap{padding:8px 0}
+.mindmap-center{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0e1a;font-weight:800;font-family:'Syne',sans-serif;padding:14px 26px;border-radius:99px;display:flex;justify-content:center;margin-bottom:24px;font-size:14px}
+.mindmap-branches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.branch{background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px}
+.branch-title{font-weight:700;font-size:12px;color:var(--gold);margin-bottom:8px}
+.branch-item{font-size:12px;color:#94a3b8;padding:5px 8px;background:rgba(255,255,255,0.04);border-radius:7px;margin-bottom:4px}
+
+/* ===== QUIZ ===== */
+.quiz-header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.quiz-progress-text{font-size:14px;font-weight:600;color:var(--muted)}
+.quiz-timer{background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.25);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#f87171;font-family:'Syne',sans-serif}
+.quiz-progress-bar-wrap{height:5px;background:rgba(255,255,255,0.07);border-radius:99px;overflow:hidden;margin-bottom:24px}
+.quiz-progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:99px;transition:width .4s ease}
+.question-card{background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:24px;margin-bottom:14px}
+.question-num{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.question-text{font-size:15px;line-height:1.6;margin-bottom:20px;color:var(--text)}
+.options{display:flex;flex-direction:column;gap:8px}
+.option{padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);transition:all .2s;display:flex;align-items:flex-start;gap:10px}
+.option:hover:not(.selected):not(.correct):not(.wrong){border-color:var(--gold);background:rgba(244,185,66,0.07)}
+.option.correct{border-color:var(--green);background:rgba(52,211,153,0.12);color:var(--green)}
+.option.wrong{border-color:var(--red);background:rgba(248,113,113,0.12);color:var(--red)}
+.option-letter{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.option.correct .option-letter{background:var(--green);color:#0a0e1a}
+.option.wrong .option-letter{background:var(--red);color:#0a0e1a}
+.explanation{background:rgba(34,211,238,0.07);border:1px solid rgba(34,211,238,0.2);border-radius:12px;padding:14px 18px;margin-top:12px;font-size:13px;line-height:1.6;color:#93c5fd;display:none}
+.explanation.show{display:block}
+.btn-next{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0e1a;border:none;padding:13px 28px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;float:right;margin-top:12px;transition:transform .2s,box-shadow .2s;display:none}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(244,185,66,0.4)}
+.btn-next.show{display:block}
+.results-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:36px;text-align:center;max-width:500px;margin:32px auto;box-shadow:var(--glow)}
+.results-emoji{font-size:60px;margin-bottom:14px}
+.results-score{font-size:68px;font-weight:800;font-family:'Syne',sans-serif;color:var(--gold);line-height:1}
+.results-label{font-size:13px;color:var(--muted);margin-bottom:20px}
+.results-breakdown{display:flex;gap:16px;justify-content:center;margin-bottom:24px}
+.rb-item{background:rgba(255,255,255,0.05);border-radius:12px;padding:12px 18px;text-align:center}
+.rb-num{font-size:22px;font-weight:700;font-family:'Syne',sans-serif}
+.rb-lbl{font-size:11px;color:var(--muted)}
+.xp-gained{background:rgba(244,185,66,0.12);border:1px solid var(--border);border-radius:12px;padding:12px 18px;margin-bottom:18px;font-weight:700;color:var(--gold);font-size:17px}
+.btn-home{background:rgba(255,255,255,0.07);border:none;padding:11px 22px;border-radius:10px;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;margin-right:10px}
+.btn-retry{background:linear-gradient(135deg,var(--cyan),#0ea5e9);color:#0a0e1a;border:none;padding:11px 22px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer}
+.confetti-piece{position:fixed;width:8px;height:8px;top:-10px;animation:confettiFall linear forwards;z-index:9999;border-radius:2px;pointer-events:none}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="splash-emblem">⚖️</div>
+  <div class="splash-title">AgentePRO</div>
+  <div class="splash-sub">Agente Tributário · Prefeitura de Angra dos Reis/RJ</div>
+  <div class="splash-bar-wrap"><div class="splash-bar" id="loadBar"></div></div>
+  <div class="splash-loading" id="loadText">Carregando conteúdo...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+  <div class="login-card">
+    <div class="login-badge">🏛️</div>
+    <div class="login-title">Bem-vindo(a)!</div>
+    <div class="login-desc">Seu painel de estudos gamificado para o concurso</div>
+    <div class="field"><label>Seu nome</label><input type="text" id="userName" placeholder="Ex: Maria Silva"/></div>
+    <div class="field"><label>Email</label><input type="email" id="userEmail" placeholder="seu@email.com"/></div>
+    <button class="btn-primary" onclick="doLogin()">🚀 Começar a Estudar</button>
+    <div class="login-days"><span id="splashDays">63</span><p>dias até a prova · 31/05/2026</p></div>
+  </div>
+</div>
+
+<!-- PET CREATOR -->
+<div id="pet-creator" class="screen">
+  <div class="creator-card">
+    <div class="creator-title">🐾 Crie seu Companheiro de Estudos!</div>
+    <div class="creator-sub">Seu pet estará aqui com você até o dia da prova!</div>
+    <div class="creator-preview">
+      <canvas id="petPreviewCanvas" width="160" height="160" style="border-radius:16px;background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2)"></canvas>
+    </div>
+    <div class="creator-section">
+      <div class="creator-section-label">🎨 Cor do Pet</div>
+      <div class="option-row" id="colorOptions"></div>
+    </div>
+    <div class="creator-section">
+      <div class="creator-section-label">🐣 Forma / Corpo</div>
+      <div class="option-row" id="shapeOptions"></div>
+    </div>
+    <div class="creator-section">
+      <div class="creator-section-label">👀 Olhos</div>
+      <div class="option-row" id="eyesOptions"></div>
+    </div>
+    <div class="creator-section">
+      <div class="creator-section-label">😄 Boca</div>
+      <div class="option-row" id="mouthOptions"></div>
+    </div>
+    <div class="creator-section">
+      <div class="creator-section-label">✨ Adereço</div>
+      <div class="option-row" id="accessoryOptions"></div>
+    </div>
+    <div class="creator-section">
+      <div class="creator-section-label">📛 Nome do Pet</div>
+      <input class="pet-name-input" id="petNameInput" placeholder="Ex: Lex, Tributinho, Codex…" maxlength="16"/>
+    </div>
+    <button class="btn-create" onclick="savePet()">✨ Criar meu Pet!</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="avatar" id="userAvatar">?</div>
+      <div>
+        <div class="user-name" id="displayName">Estudante</div>
+        <div class="user-level" id="userLevel">⭐ Nível 1 — Recruta Fiscal</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="xp-badge">⚡ <span id="xpDisplay">0</span> XP</div>
+      <div class="streak-badge">🔥 <span id="streakDisplay">0</span> dias</div>
+      <div class="pet-mini-btn" onclick="showPetWorld()" id="petMiniBtn">
+        <canvas id="petMiniCanvas" width="28" height="28"></canvas>
+        <span id="petMiniName">Pet</span>
+      </div>
+    </div>
+  </div>
+  <div class="home-content">
+    <div class="countdown-card">
+      <div class="countdown-left">
+        <h2>Prova se Aproximando!</h2>
+        <p>Agente Tributário · Consulplan · 60 questões · 4h</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">🗓️ 31 de maio de 2026</p>
+      </div>
+      <div><div class="days-left" id="homeDays">63</div><div class="days-label">dias restantes</div></div>
+    </div>
+    <div class="progress-overview">
+      <div class="section-title">Progresso Geral</div>
+      <div class="overall-bar-wrap"><div class="overall-bar" id="overallBar" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px">
+        <span id="overallPct">0% concluído</span><span id="overallTopics">0/0 temas</span>
+      </div>
+      <div class="overall-stats">
+        <div class="stat-item"><div class="stat-num" id="statSimulados">0</div><div class="stat-lbl">Simulados</div></div>
+        <div class="stat-item"><div class="stat-num" id="statAcertos">0%</div><div class="stat-lbl">Taxa Acerto</div></div>
+        <div class="stat-item"><div class="stat-num" id="statXP">0</div><div class="stat-lbl">XP Total</div></div>
+      </div>
+    </div>
+    <div class="section-title">Disciplinas</div>
+    <div class="disciplines-grid" id="disciplinesGrid"></div>
+  </div>
+</div>
+
+<!-- PET WORLD -->
+<div id="pet-world" class="screen">
+  <div class="world-header">
+    <button class="btn-back" onclick="showHome()">← Voltar</button>
+    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--purple)">🌐 Mundo Digital</div>
+    <div style="font-size:13px;color:var(--muted)"><span id="worldPetName">Pet</span>'s World</div>
+  </div>
+  <div class="world-scene">
+    <div class="world-bg"></div>
+    <div class="world-stars" id="worldStars"></div>
+    <div class="grid-floor"></div>
+    <div class="world-decoration" style="top:15%;left:10%;animation-delay:0s">💻</div>
+    <div class="world-decoration" style="top:20%;right:12%;animation-delay:1s">📚</div>
+    <div class="world-decoration" style="top:35%;left:8%;animation-delay:2s">⚖️</div>
+    <div class="world-decoration" style="top:10%;right:25%;animation-delay:0.5s">🌟</div>
+    <div class="world-decoration" style="top:40%;right:8%;animation-delay:1.5s">🏛️</div>
+    <div class="world-platform"></div>
+    <div class="world-platform-solid"></div>
+    <div class="world-pet-container" id="worldPetContainer" onclick="petSpeak()">
+      <div class="speech-bubble" id="petSpeech">Vamos estudar! 📖</div>
+      <canvas id="worldPetCanvas" width="120" height="120"></canvas>
+      <div class="world-pet-shadow"></div>
+    </div>
+    <div class="world-info-panel">
+      <div class="pet-name-display" id="infoPetName">Pet</div>
+      <div class="hunger-bar-label"><span>🍎 Fome</span><span id="hungerPct">100%</span></div>
+      <div class="hunger-bar-wrap"><div class="hunger-bar" id="hungerBar" style="width:100%;background:var(--green)"></div></div>
+      <div class="hunger-bar-label" style="margin-top:8px"><span>😊 Humor</span><span id="moodPct">100%</span></div>
+      <div class="hunger-bar-wrap"><div class="hunger-bar" id="moodBar" style="width:100%;background:var(--purple)"></div></div>
+      <div class="pet-status-msg" id="petStatusMsg">Tudo ótimo! Continue estudando 🎉</div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:center">
+        <button onclick="feedPet()" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(52,211,153,0.3);background:rgba(52,211,153,0.1);color:var(--green);cursor:pointer;font-size:13px;font-weight:600">🍎 Alimentar</button>
+        <button onclick="playWithPet()" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(167,139,250,0.3);background:rgba(167,139,250,0.1);color:var(--purple);cursor:pointer;font-size:13px;font-weight:600">🎮 Brincar</button>
+        <button onclick="showHome()" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(244,185,66,0.3);background:rgba(244,185,66,0.1);color:var(--gold);cursor:pointer;font-size:13px;font-weight:600">📚 Estudar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DISCIPLINE -->
+<div id="discipline" class="screen">
+  <div class="disc-header">
+    <button class="btn-back" onclick="showHome()">← Voltar</button>
+    <div class="disc-header-info">
+      <h2 id="discTitle">Disciplina</h2>
+      <p id="discSub">Temas e Simulados</p>
+    </div>
+  </div>
+  <div class="disc-tabs">
+    <button class="tab-btn active" onclick="switchTab('topics')">📚 Temas</button>
+    <button class="tab-btn" onclick="switchTab('quiz')">🎯 Simulado</button>
+  </div>
+  <div class="disc-body" id="discBody"></div>
+</div>
+
+<!-- CONTENT VIEW -->
+<div id="content-view" class="screen">
+  <div class="content-header">
+    <button class="btn-back" onclick="showDisc()">← Voltar</button>
+    <div>
+      <h2 id="contentTitle" style="font-size:17px;font-weight:800"></h2>
+      <p id="contentSub" style="font-size:12px;color:var(--muted)"></p>
+    </div>
+  </div>
+  <div class="content-body">
+    <div class="content-tabs">
+      <button class="content-tab active" onclick="switchContentTab('text')">📖 Conteúdo</button>
+      <button class="content-tab" onclick="switchContentTab('map')">🗺️ Mapa Mental</button>
+      <button class="content-tab" onclick="switchContentTab('quiz')">🎮 Mini Quiz</button>
+    </div>
+    <div id="contentArea"></div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// PET APPEARANCE CONFIG
+// =====================================================================
+const PET_COLORS = [
+  {id:'purple',name:'Violeta',fill:'#a78bfa',dark:'#7c3aed',light:'#c4b5fd'},
+  {id:'cyan',name:'Ciano',fill:'#22d3ee',dark:'#0891b2',light:'#67e8f9'},
+  {id:'gold',name:'Dourado',fill:'#f4b942',dark:'#d97706',light:'#fcd34d'},
+  {id:'green',name:'Verde',fill:'#34d399',dark:'#059669',light:'#6ee7b7'},
+  {id:'pink',name:'Rosa',fill:'#f472b6',dark:'#db2777',light:'#f9a8d4'},
+  {id:'blue',name:'Azul',fill:'#60a5fa',dark:'#2563eb',light:'#93c5fd'},
+  {id:'orange',name:'Laranja',fill:'#fb923c',dark:'#ea580c',light:'#fbb97b'},
+  {id:'red',name:'Vermelho',fill:'#f87171',dark:'#dc2626',light:'#fca5a5'},
+];
+
+const PET_SHAPES = [
+  {id:'round',name:'🔵 Bolinha'},
+  {id:'square',name:'🟦 Quadrado'},
+  {id:'cat',name:'🐱 Gatinho'},
+  {id:'bear',name:'🐻 Urso'},
+  {id:'star',name:'⭐ Estrelinha'},
+];
+
+const PET_EYES = [
+  {id:'normal',name:'😐 Normais'},
+  {id:'happy',name:'^^ Felizes'},
+  {id:'cool',name:'😎 Óculos'},
+  {id:'sleepy',name:'😴 Sonolentos'},
+  {id:'star',name:'⭐ Estrela'},
+];
+
+const PET_MOUTHS = [
+  {id:'smile',name:'😊 Sorriso'},
+  {id:'big',name:'😁 Sorriso Aberto'},
+  {id:'smirk',name:'🙂 Leve'},
+  {id:'o',name:'😮 Surpresa'},
+  {id:'tongue',name:'😛 Língua'},
+];
+
+const PET_ACCESSORIES = [
+  {id:'none',name:'✨ Nenhum'},
+  {id:'hat',name:'🎩 Chapéu'},
+  {id:'crown',name:'👑 Coroa'},
+  {id:'glasses',name:'🕶️ Óculos'},
+  {id:'bowtie',name:'🎀 Gravata Borboleta'},
+  {id:'diploma',name:'🎓 Canudo'},
+];
+
+// =====================================================================
+// PET DRAWING ENGINE (Canvas)
+// =====================================================================
+function drawPet(canvas, cfg, size=160, animated=false) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const s = size/160;
+  const cx = canvas.width/2, cy = canvas.height/2;
+  const col = PET_COLORS.find(c=>c.id===cfg.color) || PET_COLORS[0];
+  const f = col.fill, dk = col.dark, lt = col.light;
+
+  // Body based on shape
+  ctx.save();
+  if(cfg.shape==='round') {
+    ctx.beginPath(); ctx.arc(cx, cy+10*s, 55*s, 0, Math.PI*2);
+    ctx.fillStyle=f; ctx.fill();
+    ctx.strokeStyle=dk; ctx.lineWidth=3*s; ctx.stroke();
+    // Belly
+    ctx.beginPath(); ctx.ellipse(cx,cy+22*s,28*s,20*s,0,0,Math.PI*2);
+    ctx.fillStyle=lt; ctx.globalAlpha=0.5; ctx.fill(); ctx.globalAlpha=1;
+    // Ears
+    _ear(ctx,cx-42*s,cy-38*s,f,dk,s); _ear(ctx,cx+42*s,cy-38*s,f,dk,s);
+  } else if(cfg.shape==='square') {
+    _roundRect(ctx,cx-52*s,cy-40*s,104*s,100*s,20*s,f,dk,3*s);
+    ctx.beginPath(); ctx.ellipse(cx,cy+28*s,26*s,18*s,0,0,Math.PI*2);
+    ctx.fillStyle=lt; ctx.globalAlpha=0.5; ctx.fill(); ctx.globalAlpha=1;
+  } else if(cfg.shape==='cat') {
+    ctx.beginPath(); ctx.arc(cx, cy+10*s, 52*s, 0, Math.PI*2);
+    ctx.fillStyle=f; ctx.fill();
+    ctx.strokeStyle=dk; ctx.lineWidth=3*s; ctx.stroke();
+    // Cat ears (triangles)
+    _catEar(ctx,cx-32*s,cy-55*s,-0.4,f,dk,lt,s);
+    _catEar(ctx,cx+32*s,cy-55*s,0.4,f,dk,lt,s);
+    // Whiskers
+    ctx.strokeStyle=dk+'88'; ctx.lineWidth=1.5*s;
+    ctx.beginPath(); ctx.moveTo(cx-20*s,cy+16*s); ctx.lineTo(cx-58*s,cy+10*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-20*s,cy+20*s); ctx.lineTo(cx-58*s,cy+24*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+20*s,cy+16*s); ctx.lineTo(cx+58*s,cy+10*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+20*s,cy+20*s); ctx.lineTo(cx+58*s,cy+24*s); ctx.stroke();
+  } else if(cfg.shape==='bear') {
+    ctx.beginPath(); ctx.arc(cx, cy+8*s, 54*s, 0, Math.PI*2);
+    ctx.fillStyle=f; ctx.fill();
+    ctx.strokeStyle=dk; ctx.lineWidth=3*s; ctx.stroke();
+    // Round ears
+    _circle(ctx,cx-38*s,cy-48*s,18*s,f,dk,2*s);
+    _circle(ctx,cx+38*s,cy-48*s,18*s,f,dk,2*s);
+    // Snout
+    ctx.beginPath(); ctx.ellipse(cx,cy+22*s,26*s,18*s,0,0,Math.PI*2);
+    ctx.fillStyle=lt; ctx.fill();
+    ctx.strokeStyle=dk+'55'; ctx.lineWidth=1.5*s; ctx.stroke();
+  } else if(cfg.shape==='star') {
+    _star(ctx,cx,cy+10*s,55*s,26*s,5,f,dk,3*s);
+    ctx.beginPath(); ctx.arc(cx,cy+10*s,30*s,0,Math.PI*2);
+    ctx.fillStyle=lt; ctx.globalAlpha=0.5; ctx.fill(); ctx.globalAlpha=1;
+  }
+  ctx.restore();
+
+  // Eyes
+  const eyeY = (cfg.shape==='square')?cy-8*s:(cfg.shape==='star')?cy:cy;
+  const eyeX = 20*s;
+  _drawEyes(ctx,cx,eyeY,eyeX,cfg.eyes,s,dk);
+
+  // Mouth
+  _drawMouth(ctx,cx,(cfg.shape==='square')?cy+20*s:cy+22*s,cfg.mouth,s,dk);
+
+  // Accessory
+  const topY = (cfg.shape==='star'||cfg.shape==='square')?cy-50*s:cy-55*s;
+  _drawAccessory(ctx,cx,topY,cfg.accessory,s,dk,col);
+
+  // Blush
+  ctx.beginPath(); ctx.arc(cx-36*s,eyeY+18*s,10*s,0,Math.PI*2);
+  ctx.fillStyle='#f9a8d4'; ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.arc(cx+36*s,eyeY+18*s,10*s,0,Math.PI*2);
+  ctx.fillStyle='#f9a8d4'; ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+}
+
+function _roundRect(ctx,x,y,w,h,r,fill,stroke,lw){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+}
+function _circle(ctx,x,y,r,fill,stroke,lw){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+}
+function _ear(ctx,x,y,fill,stroke,s){
+  ctx.beginPath(); ctx.arc(x,y,16*s,0,Math.PI*2);
+  ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=2*s; ctx.stroke();
+}
+function _catEar(ctx,x,y,rot,fill,stroke,light,s){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.beginPath(); ctx.moveTo(0,-20*s); ctx.lineTo(-14*s,10*s); ctx.lineTo(14*s,10*s); ctx.closePath();
+  ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=2*s; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-13*s); ctx.lineTo(-8*s,7*s); ctx.lineTo(8*s,7*s); ctx.closePath();
+  ctx.fillStyle=light; ctx.globalAlpha=0.6; ctx.fill(); ctx.globalAlpha=1;
+  ctx.restore();
+}
+function _star(ctx,cx,cy,outerR,innerR,points,fill,stroke,lw){
+  ctx.beginPath();
+  for(let i=0;i<points*2;i++){
+    const r=i%2===0?outerR:innerR;
+    const angle=(i*Math.PI/points)-Math.PI/2;
+    i===0?ctx.moveTo(cx+r*Math.cos(angle),cy+r*Math.sin(angle)):ctx.lineTo(cx+r*Math.cos(angle),cy+r*Math.sin(angle));
+  }
+  ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+}
+function _drawEyes(ctx,cx,cy,ex,type,s,dk){
+  if(type==='normal'){
+    _circle(ctx,cx-ex,cy,10*s,'white',dk,1.5*s);
+    _circle(ctx,cx+ex,cy,10*s,'white',dk,1.5*s);
+    _circle(ctx,cx-ex+2*s,cy+1*s,5*s,dk,'',0);
+    _circle(ctx,cx+ex+2*s,cy+1*s,5*s,dk,'',0);
+    _circle(ctx,cx-ex+4*s,cy-1*s,2*s,'white','',0);
+    _circle(ctx,cx+ex+4*s,cy-1*s,2*s,'white','',0);
+  } else if(type==='happy'){
+    ctx.strokeStyle=dk; ctx.lineWidth=3*s; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(cx-ex,cy,9*s,Math.PI,0,false); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+ex,cy,9*s,Math.PI,0,false); ctx.stroke();
+  } else if(type==='cool'){
+    _roundRect(ctx,cx-ex-13*s,cy-8*s,26*s,16*s,4*s,'#1e293b',dk,2*s);
+    _roundRect(ctx,cx+ex-13*s,cy-8*s,26*s,16*s,4*s,'#1e293b',dk,2*s);
+    ctx.strokeStyle=dk; ctx.lineWidth=2*s;
+    ctx.beginPath(); ctx.moveTo(cx-ex+13*s,cy); ctx.lineTo(cx+ex-13*s,cy); ctx.stroke();
+  } else if(type==='sleepy'){
+    ctx.strokeStyle=dk; ctx.lineWidth=3*s; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx-ex-9*s,cy-3*s); ctx.lineTo(cx-ex+9*s,cy+3*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+ex-9*s,cy-3*s); ctx.lineTo(cx+ex+9*s,cy+3*s); ctx.stroke();
+  } else if(type==='star'){
+    ctx.fillStyle='#fbbf24';
+    _drawStarShape(ctx,cx-ex,cy,10*s,4*s,5);
+    _drawStarShape(ctx,cx+ex,cy,10*s,4*s,5);
+  }
+}
+function _drawStarShape(ctx,cx,cy,or,ir,p){
+  ctx.beginPath();
+  for(let i=0;i<p*2;i++){
+    const r=i%2===0?or:ir; const angle=(i*Math.PI/p)-Math.PI/2;
+    i===0?ctx.moveTo(cx+r*Math.cos(angle),cy+r*Math.sin(angle)):ctx.lineTo(cx+r*Math.cos(angle),cy+r*Math.sin(angle));
+  }
+  ctx.closePath(); ctx.fill();
+}
+function _drawMouth(ctx,cx,cy,type,s,dk){
+  ctx.strokeStyle=dk; ctx.lineWidth=3*s; ctx.lineCap='round';
+  if(type==='smile'){
+    ctx.beginPath(); ctx.arc(cx,cy-4*s,14*s,0.2*Math.PI,0.8*Math.PI); ctx.stroke();
+  } else if(type==='big'){
+    ctx.beginPath(); ctx.arc(cx,cy-6*s,16*s,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+    ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.arc(cx,cy+5*s,8*s,0,Math.PI); ctx.fill();
+  } else if(type==='smirk'){
+    ctx.beginPath(); ctx.moveTo(cx-10*s,cy); ctx.quadraticCurveTo(cx,cy+6*s,cx+14*s,cy-2*s); ctx.stroke();
+  } else if(type==='o'){
+    ctx.beginPath(); ctx.ellipse(cx,cy,10*s,12*s,0,0,Math.PI*2);
+    ctx.fillStyle='#1e293b'; ctx.fill(); ctx.stroke();
+  } else if(type==='tongue'){
+    ctx.beginPath(); ctx.arc(cx,cy-4*s,14*s,0.2*Math.PI,0.8*Math.PI); ctx.stroke();
+    ctx.fillStyle='#f472b6'; ctx.beginPath(); ctx.ellipse(cx,cy+10*s,8*s,9*s,0,0,Math.PI*2); ctx.fill();
+  }
+}
+function _drawAccessory(ctx,cx,ty,type,s,dk,col){
+  if(type==='none') return;
+  if(type==='hat'){
+    ctx.fillStyle='#1e293b'; ctx.strokeStyle=dk; ctx.lineWidth=2*s;
+    _roundRect(ctx,cx-22*s,ty-30*s,44*s,30*s,6*s,'#1e293b',dk,2*s);
+    ctx.fillRect(cx-36*s,ty-4*s,72*s,8*s); ctx.strokeRect(cx-36*s,ty-4*s,72*s,8*s);
+    ctx.fillStyle=col.fill; ctx.fillRect(cx-22*s,ty-4*s,44*s,4*s);
+  } else if(type==='crown'){
+    ctx.fillStyle='#fbbf24'; ctx.strokeStyle='#d97706'; ctx.lineWidth=2*s;
+    ctx.beginPath(); ctx.moveTo(cx-28*s,ty);
+    ctx.lineTo(cx-28*s,ty-20*s); ctx.lineTo(cx-14*s,ty-8*s);
+    ctx.lineTo(cx,ty-26*s); ctx.lineTo(cx+14*s,ty-8*s);
+    ctx.lineTo(cx+28*s,ty-20*s); ctx.lineTo(cx+28*s,ty); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    _circle(ctx,cx,ty-22*s,5*s,'#ef4444','',0);
+    _circle(ctx,cx-22*s,ty-16*s,4*s,'#3b82f6','',0);
+    _circle(ctx,cx+22*s,ty-16*s,4*s,'#22c55e','',0);
+  } else if(type==='glasses'){
+    ctx.strokeStyle=dk; ctx.lineWidth=2.5*s;
+    _circle(ctx,cx-18*s,ty+20*s,12*s,'',dk,2.5*s);
+    _circle(ctx,cx+18*s,ty+20*s,12*s,'',dk,2.5*s);
+    ctx.beginPath(); ctx.moveTo(cx-6*s,ty+20*s); ctx.lineTo(cx+6*s,ty+20*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-44*s,ty+16*s); ctx.lineTo(cx-30*s,ty+20*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+30*s,ty+20*s); ctx.lineTo(cx+44*s,ty+16*s); ctx.stroke();
+  } else if(type==='bowtie'){
+    ctx.fillStyle=col.dark; ctx.strokeStyle=dk; ctx.lineWidth=2*s;
+    ctx.beginPath(); ctx.moveTo(cx,ty+40*s); ctx.lineTo(cx-24*s,ty+26*s); ctx.lineTo(cx-24*s,ty+54*s); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,ty+40*s); ctx.lineTo(cx+24*s,ty+26*s); ctx.lineTo(cx+24*s,ty+54*s); ctx.closePath(); ctx.fill(); ctx.stroke();
+    _circle(ctx,cx,ty+40*s,6*s,col.fill,dk,2*s);
+  } else if(type==='diploma'){
+    ctx.fillStyle='#fbbf24'; ctx.strokeStyle='#d97706'; ctx.lineWidth=2*s;
+    _roundRect(ctx,cx-20*s,ty-28*s,40*s,28*s,4*s,'#fef9c3','#d97706',2*s);
+    ctx.strokeStyle='#d97706'; ctx.lineWidth=1.5*s;
+    ctx.beginPath(); ctx.moveTo(cx-14*s,ty-22*s); ctx.lineTo(cx+14*s,ty-22*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-14*s,ty-15*s); ctx.lineTo(cx+14*s,ty-15*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-14*s,ty-8*s); ctx.lineTo(cx+6*s,ty-8*s); ctx.stroke();
+  }
+}
+
+// =====================================================================
+// DISCIPLINES DATA
+// =====================================================================
+const DISCIPLINES = [
+  {id:'tributario',icon:'⚖️',name:'Direito Tributário',color:'#f4b942',topics:'CTN · Competência · Obrigação · Crédito · Extinção · Infrações',weight:'Alta prioridade · 30%',barColor:'var(--gold)',badge:'🔥 Maior peso',
+   topics_list:[
+    {name:'Sistema Tributário Nacional',sub:'CF/88 · Princípios · Limitações',icon:'🏛️'},
+    {name:'Competência Tributária',sub:'União, Estados, Municípios e DF',icon:'📋'},
+    {name:'Obrigação Tributária',sub:'Fato gerador · Principal · Acessória',icon:'📝'},
+    {name:'Crédito Tributário',sub:'Lançamento · Modalidades',icon:'💳'},
+    {name:'Extinção do Crédito',sub:'Pagamento, Remissão, Decadência…',icon:'✅'},
+    {name:'Infrações e Penalidades',sub:'Responsabilidade · Multas',icon:'⚠️'},
+  ]},
+  {id:'municipal',icon:'🏙️',name:'Legislação Tributária Municipal',color:'#22d3ee',topics:'ISSQN · IPTU · ITBI · Código Tributário de Angra',weight:'Alta prioridade · 25%',barColor:'var(--cyan)',badge:'📍 Angra dos Reis',
+   topics_list:[
+    {name:'ISSQN — Serviços',sub:'Lei Complementar 116/03 · Lista de Serviços',icon:'🔧'},
+    {name:'IPTU — Propriedade Urbana',sub:'Base de cálculo · Alíquotas · Isenções',icon:'🏠'},
+    {name:'ITBI — Transmissão de Bens',sub:'Imunidades · Fato gerador',icon:'📜'},
+    {name:'Taxas Municipais',sub:'Taxa de Licença · Coleta de Lixo',icon:'🗑️'},
+  ]},
+  {id:'logico',icon:'🧠',name:'Raciocínio Lógico',color:'#34d399',topics:'Proposições · Silogismos · Sequências · Probabilidade · Conjuntos',weight:'Alta prioridade · 15%',barColor:'var(--green)',badge:'🆕 Adicionado',
+   topics_list:[
+    {name:'Lógica Proposicional',sub:'Conectivos · Tabelas-verdade · Tautologia',icon:'🔗'},
+    {name:'Silogismos e Argumentos',sub:'Premissas · Conclusões · Validade',icon:'💡'},
+    {name:'Sequências e Padrões',sub:'Numéricas · Literais · Geométricas',icon:'🔢'},
+    {name:'Conjuntos e Diagramas',sub:'União · Interseção · Complemento · Euler-Venn',icon:'⭕'},
+    {name:'Probabilidade e Combinatória',sub:'Análise Combinatória · Probabilidade Simples',icon:'🎲'},
+  ]},
+  {id:'financeiro',icon:'💰',name:'Direito Financeiro',color:'#a78bfa',topics:'Orçamento · LRF · Receitas · Despesas',weight:'Média prioridade · 15%',barColor:'var(--purple)',
+   topics_list:[
+    {name:'Lei de Responsabilidade Fiscal',sub:'Metas fiscais · Limites de gasto',icon:'📊'},
+    {name:'Orçamento Público',sub:'PPA · LDO · LOA',icon:'📑'},
+    {name:'Receitas e Despesas',sub:'Classificação e execução',icon:'💼'},
+  ]},
+  {id:'administrativo',icon:'🏢',name:'Direito Administrativo',color:'#34d399',topics:'Atos · Licitação · Servidor · Processo',weight:'Média prioridade · 15%',barColor:'var(--green)',
+   topics_list:[
+    {name:'Atos Administrativos',sub:'Elementos · Atributos · Anulação e revogação',icon:'📄'},
+    {name:'Licitação e Contratos',sub:'Lei 14.133/21 · Modalidades',icon:'🤝'},
+    {name:'Agentes Públicos',sub:'Cargos, empregos e funções públicas',icon:'👔'},
+    {name:'Processo Administrativo',sub:'Lei 9.784/99 · Princípios',icon:'⚙️'},
+  ]},
+  {id:'constitucional',icon:'📜',name:'Direito Constitucional',color:'#fb923c',topics:'Princípios · Direitos Fundamentais · Adm. Pública',weight:'Média prioridade · 10%',barColor:'#fb923c',
+   topics_list:[
+    {name:'Princípios Fundamentais',sub:'Títulos I e II da CF/88',icon:'⭐'},
+    {name:'Direitos e Garantias',sub:'Art. 5º · Direitos individuais',icon:'🛡️'},
+    {name:'Administração Pública',sub:'Art. 37 e seguintes · LIMPE',icon:'🏛️'},
+  ]},
+  {id:'portugues',icon:'📚',name:'Língua Portuguesa',color:'#f472b6',topics:'Interpretação · Gramática · Redação Oficial',weight:'Média prioridade · 5%',barColor:'#f472b6',
+   topics_list:[
+    {name:'Interpretação de Texto',sub:'Tipos textuais · Inferências',icon:'📖'},
+    {name:'Gramática',sub:'Concordância · Regência · Crase',icon:'✏️'},
+    {name:'Redação Oficial',sub:'Manual de Redação da Presidência',icon:'✉️'},
+  ]},
+];
+
+// =====================================================================
+// CONTENT (all existing + new Raciocínio Lógico)
+// =====================================================================
+const CONTENT = {
+  'tributario-0':{
+    text:`<h3>🏛️ Sistema Tributário Nacional</h3>
+<p>O Sistema Tributário Nacional (STN) está organizado na Constituição Federal de 1988 (arts. 145 a 162) e regulamentado pelo Código Tributário Nacional (Lei 5.172/1966).</p>
+<div class="highlight"><p><strong>Conceito de Tributo (art. 3º CTN):</strong> Toda prestação pecuniária compulsória, em moeda ou cujo valor nela se possa exprimir, que não constitua sanção de ato ilícito, instituída em lei e cobrada mediante atividade administrativa plenamente vinculada.</p></div>
+<h3>Espécies Tributárias</h3>
+<p>O STF adota a teoria <strong>pentapartite</strong>: impostos, taxas, contribuições de melhoria, empréstimos compulsórios e contribuições especiais.</p>
+<ul><li><strong>Impostos:</strong> não vinculados a serviço específico</li><li><strong>Taxas:</strong> poder de polícia ou serviço público específico e divisível</li><li><strong>Contribuições de melhoria:</strong> decorrentes de obra pública</li><li><strong>Empréstimos compulsórios:</strong> calamidade, guerra, investimento urgente</li><li><strong>Contribuições especiais:</strong> sociais, intervenção domínio econômico, corporativas</li></ul>
+<h3>Princípios Constitucionais Tributários</h3>
+<div class="highlight"><p>Legalidade • Isonomia • Irretroatividade • Anterioridade (anual e nonagesimal) • Vedação ao confisco • Liberdade de tráfego</p></div>
+<div class="example"><div class="example-label">⚠️ Atenção</div><p>Distingua <strong>imunidade</strong> (CF) de <strong>isenção</strong> (lei) e <strong>não incidência</strong> (fato fora da hipótese de incidência).</p></div>`,
+    map:{center:'Sistema Tributário Nacional',branches:[{title:'⚖️ Conceito de Tributo',items:['Pecuniária compulsória','Não é sanção','Instituída em lei','Atividade vinculada']},{title:'📋 Espécies (Pentapartite)',items:['Impostos','Taxas','Contrib. de Melhoria','Empréstimos Compulsórios','Contribuições Especiais']},{title:'🛡️ Princípios',items:['Legalidade','Anterioridade','Irretroatividade','Não confisco','Isonomia']},{title:'🚫 Imunidades',items:['Recíproca (entes)','Templos','Partidos/Sindicatos','Educação/Assistência','Livros/Jornais']}]},
+    quiz:[{q:'Segundo o art. 3º do CTN, tributo:',opts:['a) Constitui sanção de ato ilícito','b) Não constitui sanção de ato ilícito, instituído em lei e cobrado por atividade vinculada','c) Pode ser cobrado por ato administrativo independentemente de lei','d) É facultativo'],ans:1,exp:'O conceito legal de tributo exige: pecuniária, compulsória, não sanção de ato ilícito, instituída em lei e cobrada mediante atividade vinculada.'},{q:'A teoria adotada pelo STF quanto às espécies tributárias é a:',opts:['a) Bipartite','b) Tripartite','c) Pentapartite (5 espécies)','d) Quadripartite'],ans:2,exp:'O STF adota a teoria pentapartite: impostos, taxas, contribuições de melhoria, empréstimos compulsórios e contribuições especiais.'},{q:'A anterioridade anual determina que:',opts:['a) O tributo só pode ser cobrado 90 dias após a lei','b) A lei não pode retroagir','c) Não pode ser cobrado no mesmo exercício em que publicada a lei','d) Os tributos devem ser uniformes em todo território'],ans:2,exp:'A anterioridade anual (art. 150, III, b, CF) proíbe a cobrança no mesmo exercício financeiro em que publicada a lei instituidora.'},{q:'A imunidade recíproca entre os entes veda instituir:',opts:['a) Taxas entre si','b) Impostos sobre patrimônio, renda ou serviços uns dos outros','c) Contribuições de melhoria','d) Qualquer tributo'],ans:1,exp:'A imunidade recíproca (art. 150, VI, a, CF) veda impostos sobre patrimônio, renda ou serviços entre os entes federativos.'},{q:'Diferencia-se isenção de imunidade porque a isenção:',opts:['a) Está na Constituição','b) É dispensa legal do pagamento, prevista em lei','c) Impede a incidência por ausência de fato gerador','d) Só pode ser concedida pela União'],ans:1,exp:'Isenção é dispensa legal (lei), enquanto imunidade é vedação constitucional. São institutos distintos com fontes normativas diferentes.'}]
+  },
+  'tributario-1':{
+    text:`<h3>📋 Competência Tributária</h3>
+<p>Competência tributária é o poder constitucionalmente atribuído a um ente político para instituir tributos. É <strong>privativa, indelegável, irrenunciável e incaducável</strong>.</p>
+<div class="highlight"><p>Não confundir <em>competência tributária</em> (poder de criar, indelegável) com <em>capacidade tributária ativa</em> (poder de arrecadar/fiscalizar, que pode ser delegada).</p></div>
+<h3>Competência dos Municípios</h3>
+<ul><li><strong>IPTU</strong> — Propriedade Predial e Territorial Urbana</li><li><strong>ITBI</strong> — Transmissão de Bens Imóveis inter vivos</li><li><strong>ISSQN</strong> — Serviços de Qualquer Natureza</li><li><strong>Taxas</strong> e <strong>Contribuições de melhoria</strong></li><li><strong>COSIP</strong> — Contribuição para iluminação pública</li></ul>`,
+    map:{center:'Competência Tributária',branches:[{title:'🏛️ União',items:['II, IE, IOF, IPI','IR, ITR, IGF','Empréstimos Compulsórios','Contrib. Especiais']},{title:'🏙️ Municípios',items:['IPTU','ITBI','ISSQN','Taxas Municipais','COSIP']},{title:'🔑 Características',items:['Privativa','Indelegável','Irrenunciável','Incaducável']},{title:'⚠️ Distinção',items:['Competência → criar','Capacidade ativa → arrecadar','Capacidade delegável','Competência indelegável']}]},
+    quiz:[{q:'É tributo de competência exclusiva dos Municípios:',opts:['a) ITCMD','b) ITR','c) ISSQN','d) IOF'],ans:2,exp:'O ISSQN é de competência exclusiva dos Municípios e do DF, conforme art. 156, III, CF.'},{q:'A competência tributária é:',opts:['a) Delegável aos particulares','b) Delegável a outros entes','c) Indelegável, privativa e incaducável','d) Renunciável mediante lei complementar'],ans:2,exp:'A competência tributária é indelegável, privativa, irrenunciável e incaducável.'},{q:'A COSIP é de competência dos:',opts:['a) União','b) Estados','c) Municípios e DF','d) Todos os entes'],ans:2,exp:'Art. 149-A CF: os Municípios e o DF poderão instituir contribuição para o custeio do serviço de iluminação pública.'}]
+  },
+  'tributario-2':{
+    text:`<h3>📝 Obrigação Tributária</h3>
+<p>Vínculo jurídico entre sujeito ativo (Fazenda) e sujeito passivo (contribuinte/responsável), decorrente da lei, com objeto de prestação tributária.</p>
+<div class="highlight"><p><strong>Obrigação Principal</strong>: pagamento de tributo ou penalidade pecuniária.<br><strong>Obrigação Acessória</strong>: prestação positiva ou negativa no interesse da arrecadação.</p></div>
+<h3>Fato Gerador</h3>
+<p>Situação prevista em lei que origina a obrigação tributária. <strong>Art. 114 CTN</strong>: situação necessária e suficiente à sua ocorrência.</p>
+<h3>Sujeitos</h3>
+<ul><li><strong>Sujeito Ativo:</strong> Fazenda Pública</li><li><strong>Sujeito Passivo:</strong> contribuinte (relação pessoal e direta) ou responsável (terceiro indicado em lei)</li></ul>`,
+    map:{center:'Obrigação Tributária',branches:[{title:'📌 Fato Gerador',items:['Hipótese de incidência','Aspecto material','Aspecto temporal','Aspecto espacial']},{title:'💼 Obrigações',items:['Principal → pagar tributo','Acessória → fazer/não fazer','Ex: emitir nota fiscal','Ex: declarar rendimentos']},{title:'👥 Sujeitos',items:['Ativo: Fazenda Pública','Passivo: contribuinte','Passivo: responsável','Solidariedade tributária']},{title:'⚠️ Domicílio',items:['Domicílio tributário','Eleição pela Fazenda','Regras do art. 127 CTN']}]},
+    quiz:[{q:'A obrigação tributária principal tem por objeto:',opts:['a) Prestação de serviços ao fisco','b) Pagamento de tributo ou penalidade','c) Entrega de documentos','d) Tolerância de fiscalização'],ans:1,exp:'Obrigação principal = dar dinheiro (tributo ou multa). Obrigação acessória = fazer, não fazer ou tolerar.'},{q:'O contribuinte no polo passivo é quem:',opts:['a) Tem relação indireta com o fato gerador','b) Tem relação pessoal e direta com o fato gerador','c) Recebe delegação do fisco','d) Substitui o Estado'],ans:1,exp:'Art. 121, CTN: contribuinte é quem tem relação pessoal e direta com o fato gerador.'},{q:'A obrigação acessória descumprida converte-se em:',opts:['a) Imunidade','b) Obrigação principal quanto à penalidade pecuniária','c) Isenção fiscal','d) Remissão'],ans:1,exp:'Art. 113, §3º CTN: a obrigação acessória, pelo simples fato da inobservância, converte-se em obrigação principal quanto à penalidade.'}]
+  },
+  'tributario-3':{
+    text:`<h3>💳 Crédito Tributário e Lançamento</h3>
+<p>O crédito tributário é constituído pelo <strong>lançamento</strong> — ato privativo da autoridade administrativa.</p>
+<div class="highlight"><p><strong>1. De Ofício (Direto):</strong> Autoridade apura tudo. Ex: IPTU.<br><strong>2. Por Declaração (Misto):</strong> Contribuinte declara, fisco calcula. Ex: ITBI.<br><strong>3. Por Homologação:</strong> Contribuinte antecipa pagamento. Ex: ISSQN.</p></div>`,
+    map:{center:'Crédito Tributário',branches:[{title:'📋 Lançamento',items:['De ofício (IPTU)','Por declaração (ITBI)','Por homologação (ISSQN)','Ato privativo da autoridade']},{title:'⚡ Suspensão',items:['Moratória','Depósito integral','Reclamações e recursos','Parcelamento']},{title:'✅ Extinção',items:['Pagamento','Compensação','Transação','Remissão','Decadência']},{title:'🚫 Exclusão',items:['Isenção','Anistia']}]},
+    quiz:[{q:'O lançamento por homologação ocorre quando:',opts:['a) O fisco apura tudo','b) Contribuinte declara e o fisco lança','c) Contribuinte antecipa o pagamento e aguarda homologação','d) O juiz determina o pagamento'],ans:2,exp:'Lançamento por homologação (art. 150 CTN): contribuinte antecipa pagamento sem prévio exame do fisco.'},{q:'O IPTU é lançado pela modalidade:',opts:['a) Por homologação','b) Por declaração','c) De ofício','d) Judicial'],ans:2,exp:'O IPTU é lançado de ofício, pois o fisco possui todos os dados no cadastro imobiliário.'},{q:'O depósito do montante integral:',opts:['a) Extingue o crédito','b) Não impede execução fiscal','c) Suspende a exigibilidade, mas não extingue','d) Implica renúncia ao direito de ação'],ans:2,exp:'O depósito integral (art. 151, II CTN) suspende a exigibilidade. Só a decisão favorável transitada em julgado extingue o crédito.'}]
+  },
+  'tributario-4':{
+    text:`<h3>✅ Extinção do Crédito Tributário</h3>
+<p>Causas de extinção (art. 156 CTN): Pagamento · Compensação · Transação · Remissão · Decadência · Prescrição · Conversão de Depósito · Decisão Administrativa · Decisão Judicial · Dação em Pagamento.</p>
+<div class="highlight"><p><strong>Decadência (art. 173 CTN):</strong> 5 anos para <em>lançar</em>.<br><strong>Prescrição (art. 174 CTN):</strong> 5 anos para <em>executar</em> (cobrar judicialmente).</p></div>`,
+    map:{center:'Extinção do Crédito',branches:[{title:'💸 Principais',items:['Pagamento','Compensação','Transação','Remissão (perdão)']},{title:'⏳ Por Prazo',items:['Decadência: 5 anos p/ lançar','Prescrição: 5 anos p/ cobrar','Lançamento = marco divisor']},{title:'🔄 Outras',items:['Conversão de depósito','Decisão administrativa','Decisão judicial','Dação em pagamento']},{title:'⚠️ Distinção',items:['Decadência → direito de lançar','Prescrição → direito de executar','Ambas: 5 anos']}]},
+    quiz:[{q:'A decadência tributária é:',opts:['a) Prazo para execução fiscal','b) Prazo para constituição do crédito pelo lançamento','c) Prazo para oposição de embargos','d) Prazo para declarações fiscais'],ans:1,exp:'A decadência (art. 173 CTN) é o prazo de 5 anos para o fisco constituir o crédito pelo lançamento.'},{q:'A prescrição tributária é o prazo para:',opts:['a) Lançar o tributo','b) Suspender a exigibilidade','c) Executar judicialmente o crédito já constituído','d) Homologar o lançamento'],ans:2,exp:'Prescrição: prazo de 5 anos para o fisco executar (cobrar) o crédito já constituído.'},{q:'A remissão tributária é:',opts:['a) O perdão da dívida por lei','b) O parcelamento do crédito','c) A transferência do crédito a terceiros','d) A compensação com outros créditos'],ans:0,exp:'Remissão (art. 172 CTN) é o perdão legal do crédito. Diferente de anistia (perdão de penalidades) e isenção (dispensa futura).'}]
+  },
+  'tributario-5':{
+    text:`<h3>⚠️ Infrações e Penalidades Tributárias</h3>
+<p>A responsabilidade por infrações tributárias é <strong>objetiva</strong> por padrão (art. 136 CTN): independe da intenção do agente.</p>
+<div class="highlight"><p>Princípios: pessoalidade, responsabilidade objetiva, vedação ao confisco nas multas, multa moratória ≤ 20%.</p></div>
+<h3>Denúncia Espontânea (art. 138 CTN)</h3>
+<p>Exclui penalidade se o sujeito passivo denunciar <strong>antes</strong> de qualquer procedimento fiscal e efetuar <strong>pagamento integral</strong> do tributo e juros.</p>`,
+    map:{center:'Infrações Tributárias',branches:[{title:'⚖️ Responsabilidade',items:['Objetiva (regra)','Independe de dolo','Intenção: graduação','Pessoal ao infrator']},{title:'✅ Denúncia Espontânea',items:['Antes da fiscalização','+ pagamento integral','Exclui multa','Não exclui juros']},{title:'🚨 Penalidades',items:['Multa moratória (atraso)','Multa de ofício','Multa qualificada (dolo)','Representação fiscal penal']},{title:'🛡️ Resp. Pessoal',items:['Diretores e sócios','Mandatários','Art. 135 CTN','Excesso de poderes']}]},
+    quiz:[{q:'A responsabilidade por infrações tributárias regra geral é:',opts:['a) Subjetiva','b) Objetiva, independente de intenção','c) Exclusiva do representante legal','d) Afastada pela boa-fé'],ans:1,exp:'Art. 136 CTN: a responsabilidade independe da intenção do agente ou do responsável.'},{q:'A denúncia espontânea exclui a penalidade se acompanhada de:',opts:['a) Mera comunicação ao fisco','b) Pagamento parcelado','c) Pagamento integral do tributo e juros, antes de fiscalização','d) Defesa administrativa'],ans:2,exp:'Para excluir a penalidade: comunicação antes de qualquer procedimento fiscal + pagamento integral do tributo + juros de mora.'},{q:'Diretores respondem pessoalmente quando:',opts:['a) A empresa tem prejuízo','b) Agirem com excesso de poderes ou infração de lei','c) A empresa não pagar por dificuldades financeiras','d) Forem sócios majoritários'],ans:1,exp:'Art. 135, III CTN: diretores respondem pessoalmente quando agirem com excesso de poderes ou infração de lei/contrato. Mero inadimplemento não gera responsabilidade pessoal.'}]
+  },
+
+  'municipal-0':{
+    text:`<h3>🔧 ISSQN — Imposto Sobre Serviços de Qualquer Natureza</h3>
+<p>Regido pela <strong>LC 116/2003</strong>. Fato gerador: prestação dos serviços da lista da LC 116/03.</p>
+<div class="highlight"><p><strong>Alíquota mínima: 2%</strong> (art. 88 ADCT) · <strong>Alíquota máxima: 5%</strong> (art. 8º, II, LC 116/03).<br>Local do ISS: estabelecimento prestador (regra geral).</p></div>
+<div class="example"><div class="example-label">📍 Angra dos Reis</div><p>O CTM de Angra dos Reis disciplina o ISSQN com alíquotas diferenciadas por tipo de serviço, respeitando os limites da LC 116/03.</p></div>`,
+    map:{center:'ISSQN — LC 116/2003',branches:[{title:'📋 Fato Gerador',items:['Prestação de serviços','Lista LC 116/2003','Estabelecimento prestador','Municípios + DF']},{title:'💰 Base de Cálculo',items:['Preço do serviço','Alíq. mín.: 2%','Alíq. máx.: 5%','Vedado reduzir < 2%']},{title:'📍 Local do ISS',items:['Regra: estabelecimento','Exceções: local da prestação','Construção civil','Serviços de saúde']},{title:'🚫 Imunidades',items:['Exportações de serviços','Serviços p/ exterior']}]},
+    quiz:[{q:'A alíquota mínima do ISSQN é de:',opts:['a) 0,5%','b) 1%','c) 2%','d) 3%'],ans:2,exp:'O art. 88 do ADCT veda alíquota de ISSQN inferior a 2%.'},{q:'A alíquota máxima do ISSQN é de:',opts:['a) 3%','b) 4%','c) 5%','d) 10%'],ans:2,exp:'Art. 8º, II, LC 116/03: alíquotas não podem ser superiores a 5%.'},{q:'O ISSQN é devido no:',opts:['a) Local do tomador','b) Local do estabelecimento prestador (regra geral)','c) Local do domicílio do prestador','d) Local do pagamento'],ans:1,exp:'Art. 3º LC 116/03: o ISS é devido no local do estabelecimento prestador como regra geral.'}]
+  },
+  'municipal-1':{
+    text:`<h3>🏠 IPTU — Imposto sobre Propriedade Predial e Territorial Urbana</h3>
+<p>Fato gerador: ser proprietário, possuidor (animus domini) ou titular do domínio útil de imóvel urbano em <strong>1º de janeiro</strong> de cada ano.</p>
+<div class="highlight"><p>Base de cálculo: <strong>valor venal</strong> (apurado pela Planta Genérica de Valores). Lançamento: <strong>de ofício</strong>.</p></div>
+<p>Progressividade: por valor do imóvel e por função social da propriedade (IPTU progressivo no tempo — art. 182 CF).</p>`,
+    map:{center:'IPTU',branches:[{title:'📌 Fato Gerador',items:['Propriedade','Posse (animus domini)','Domínio útil','Imóvel urbano','1º de janeiro/ano']},{title:'💰 Base de Cálculo',items:['Valor venal','Planta Genérica de Valores','Edificação + terreno']},{title:'📈 Progressividade',items:['Por valor do imóvel','IPTU progressivo temporal','Função social','Até 15%/ano']},{title:'📋 Características',items:['Lançamento de ofício','Real (sobre a coisa)','Fiscal e extrafiscal','Cobrado anualmente']}]},
+    quiz:[{q:'O fato gerador do IPTU ocorre:',opts:['a) Na data da compra do imóvel','b) Em 1º de janeiro de cada ano','c) No momento do registro em cartório','d) Na emissão do carnê'],ans:1,exp:'O aspecto temporal do IPTU é 1º de janeiro de cada exercício.'},{q:'A base de cálculo do IPTU é:',opts:['a) Valor de aquisição','b) Preço pago','c) Valor venal','d) Valor locativo'],ans:2,exp:'A base de cálculo do IPTU é o valor venal, apurado pela Planta Genérica de Valores (PGV).'},{q:'O IPTU progressivo no tempo é instrumento de:',opts:['a) Arrecadação fiscal','b) Punição a devedores','c) Cumprimento da função social da propriedade','d) Incentivo à construção'],ans:2,exp:'O IPTU progressivo no tempo (art. 182, §4º CF) é instrumento de política urbana para fazer cumprir a função social da propriedade.'}]
+  },
+  'municipal-2':{
+    text:`<h3>📜 ITBI — Imposto sobre Transmissão de Bens Imóveis</h3>
+<p>Incide sobre transmissão inter vivos de bens imóveis e direitos reais. Competência: Município da situação do bem.</p>
+<div class="highlight"><p><strong>Não incide</strong> na integralização de capital social nem em fusão/incorporação/cisão/extinção — salvo se atividade preponderante for imobiliária.</p></div>
+<p>Base de cálculo: valor venal. Lançamento: por declaração.</p>`,
+    map:{center:'ITBI',branches:[{title:'📌 Fato Gerador',items:['Transmissão inter vivos','Bens imóveis','Direitos reais','Cessão de direitos']},{title:'🚫 Não Incide',items:['Realização de capital PJ','Fusão/Incorporação','Cisão/Extinção','Salvo: ativ. imobiliária']},{title:'🏛️ Competência',items:['Município da situação','Art. 156, II CF']},{title:'💰 Características',items:['BC: valor venal','Lançamento por declaração','Pago pelo adquirente']}]},
+    quiz:[{q:'O ITBI é de competência do:',opts:['a) Estado','b) União','c) Município da situação do bem','d) Distrito Federal exclusivamente'],ans:2,exp:'Art. 156, II CF: o ITBI é de competência dos Municípios.'},{q:'A imunidade do ITBI na integralização de capital:',opts:['a) É absoluta','b) Não se aplica se atividade preponderante for imobiliária','c) Só se aplica a indústrias','d) Depende de lei complementar'],ans:1,exp:'Art. 156, §2º, I CF: o ITBI não incide na realização de capital, salvo atividade preponderante imobiliária.'},{q:'O fato gerador do ITBI é:',opts:['a) Abertura de inventário','b) Registro de nascimento','c) Transmissão inter vivos de bens imóveis','d) Contrato de locação'],ans:2,exp:'O ITBI tem como fato gerador a transmissão inter vivos. Transmissões causa mortis são tributadas pelo ITCMD estadual.'}]
+  },
+  'municipal-3':{
+    text:`<h3>🗑️ Taxas Municipais</h3>
+<p>Cobradas em razão do <strong>exercício do poder de polícia</strong> ou pela <strong>utilização efetiva ou potencial de serviços públicos específicos e divisíveis</strong>.</p>
+<div class="highlight"><p><strong>Taxa × Tarifa:</strong> Taxa é compulsória, decorre da lei, cobrada pelo poder público. Tarifa é preço por serviço facultativo.</p></div>
+<h3>Taxas Municipais Comuns</h3>
+<ul><li>Taxa de Licença / Alvará de Funcionamento</li><li>Taxa de Coleta de Resíduos Sólidos Domiciliares</li><li>Taxa de Vigilância Sanitária</li></ul>`,
+    map:{center:'Taxas Municipais',branches:[{title:'⚖️ Fundamentos',items:['Poder de polícia','Serviço específico','Serviço divisível','Efetivo ou potencial']},{title:'🏙️ Taxas Comuns',items:['Taxa de licença','Alvará de funcionamento','Coleta de lixo','Vigilância sanitária']},{title:'🚫 Vedações',items:['BC ≠ BC de imposto','Não confisco','Taxa ≠ tarifa']},{title:'📋 Características',items:['Vinculada a serviço','Lançamento de ofício','Proporcional ao custo']}]},
+    quiz:[{q:'A taxa pode ser cobrada em razão do:',opts:['a) Lucro auferido','b) Poder de polícia ou serviço público específico e divisível','c) Valor do patrimônio','d) Número de empregados'],ans:1,exp:'Art. 145, II CF + art. 77 CTN: taxas são cobradas pelo poder de polícia ou utilização de serviços públicos específicos e divisíveis.'},{q:'A taxa difere do preço público porque a taxa:',opts:['a) É cobrada por serviços facultativos','b) Pode ser cobrada por concessionárias','c) Decorre do poder de tributar, é compulsória','d) Independe de lei'],ans:2,exp:'A taxa é espécie tributária (compulsória, lei). O preço público/tarifa não é tributo — é cobrado por uso voluntário do serviço.'},{q:'A taxa de coleta de lixo domiciliar é constitucional porque:',opts:['a) É imposto disfarçado','b) É serviço específico e divisível','c) Financia serviços gerais','d) BC igual à do IPTU'],ans:1,exp:'O STF reconhece a constitucionalidade da taxa de coleta de lixo por ser serviço específico e divisível. Súmula Vinculante 19.'}]
+  },
+
+  // ===================== RACIOCÍNIO LÓGICO =====================
+  'logico-0':{
+    text:`<h3>🔗 Lógica Proposicional</h3>
+<p>Proposição é todo enunciado declarativo que pode ser classificado como <strong>verdadeiro (V)</strong> ou <strong>falso (F)</strong>, nunca os dois ao mesmo tempo.</p>
+<div class="highlight"><p><strong>Conectivos Lógicos:</strong><br>• <strong>Negação (¬ / ~):</strong> inverte o valor. "Não P"<br>• <strong>Conjunção (∧):</strong> "P e Q" — V somente se ambas V<br>• <strong>Disjunção (∨):</strong> "P ou Q" — F somente se ambas F<br>• <strong>Condicional (→):</strong> "Se P então Q" — F somente se P=V e Q=F<br>• <strong>Bicondicional (↔):</strong> "P se e somente se Q" — V quando mesmo valor</p></div>
+<h3>Equivalências Importantes</h3>
+<ul><li>"Se P, então Q" equivale a "Se não Q, então não P" (contrapositiva)</li><li>"Se P, então Q" NÃO equivale a "Se Q, então P" (inversa)</li><li>A negação de "P e Q" é "não-P ou não-Q" (De Morgan)</li><li>A negação de "P ou Q" é "não-P e não-Q" (De Morgan)</li></ul>
+<div class="example"><div class="example-label">✏️ Exemplo Típico</div><p>Se "Se chove, então a rua fica molhada" é verdadeiro e "a rua não ficou molhada", podemos concluir: "não choveu" (contrapositiva).</p></div>`,
+    map:{center:'Lógica Proposicional',branches:[{title:'🔗 Conectivos',items:['Negação: ¬P','Conjunção: P∧Q (e)','Disjunção: P∨Q (ou)','Condicional: P→Q (se…então)','Bicondicional: P↔Q']},{title:'📋 Tabela-Verdade',items:['P→Q: só F se P=V e Q=F','P∧Q: V apenas se ambas V','P∨Q: F apenas se ambas F','P↔Q: V se mesmo valor']},{title:'🔄 Equivalências',items:['P→Q ≡ ¬Q→¬P (contrapositiva)','¬(P∧Q) ≡ ¬P∨¬Q (De Morgan)','¬(P∨Q) ≡ ¬P∧¬Q (De Morgan)']},{title:'🎯 Tautologia × Contradição',items:['Tautologia: sempre V','Contradição: sempre F','Contingência: depende dos valores']}]},
+    quiz:[
+      {q:'A proposição condicional "Se P, então Q" é FALSA apenas quando:',opts:['a) P é falso e Q é verdadeiro','b) P é verdadeiro e Q é falso','c) Ambas são falsas','d) Ambas são verdadeiras'],ans:1,exp:'A condicional P→Q é falsa somente quando a hipótese (P) é verdadeira e a conclusão (Q) é falsa. Nos demais casos, é verdadeira.'},
+      {q:'A negação de "Todos os fiscais são honestos" é:',opts:['a) Nenhum fiscal é honesto','b) Existe pelo menos um fiscal que não é honesto','c) Todos os fiscais são desonestos','d) Nenhum fiscal é desonesto'],ans:1,exp:'A negação de "Todos são..." é "Existe pelo menos um que não é...". A negação do quantificador universal é o existencial.'},
+      {q:'A contrapositiva de "Se aprovado, então estudou" é:',opts:['a) Se estudou, então foi aprovado','b) Se não aprovado, então não estudou','c) Se não estudou, então não foi aprovado','d) Se não estudou, então foi aprovado'],ans:2,exp:'A contrapositiva de P→Q é ¬Q→¬P. De "Se aprovado→estudou", a contrapositiva é "Se não estudou→não aprovado".'},
+      {q:'Pela Lei de De Morgan, a negação de "P e Q" é:',opts:['a) Não-P e não-Q','b) Não-P ou não-Q','c) P ou Q','d) P e Q'],ans:1,exp:'De Morgan: ¬(P∧Q) = ¬P∨¬Q. A negação da conjunção é a disjunção das negações.'},
+      {q:'Se P é verdadeiro e Q é falso, qual o valor de P∨Q?',opts:['a) Verdadeiro','b) Falso','c) Indeterminado','d) Depende do contexto'],ans:0,exp:'A disjunção (ou) só é falsa quando ambas são falsas. Como P é verdadeiro, P∨Q é verdadeiro.'},
+    ]
+  },
+  'logico-1':{
+    text:`<h3>💡 Silogismos e Argumentos Lógicos</h3>
+<p>Um argumento é formado por <strong>premissas</strong> (hipóteses) e uma <strong>conclusão</strong>. O argumento é <strong>válido</strong> quando a conclusão decorre necessariamente das premissas.</p>
+<div class="highlight"><p><strong>Silogismo Clássico:</strong><br>Premissa 1: Todo A é B<br>Premissa 2: Todo B é C<br>Conclusão: Logo, todo A é C ✓</p></div>
+<h3>Tipos de Raciocínio</h3>
+<ul><li><strong>Dedutivo:</strong> parte do geral para o particular. Conclusão certa se premissas verdadeiras.</li><li><strong>Indutivo:</strong> parte do particular para o geral. Conclusão provável.</li><li><strong>Abdutivo:</strong> melhor explicação possível.</li></ul>
+<div class="example"><div class="example-label">🎯 Questão Típica de Concurso</div><p>Premissa 1: Todo servidor honesto é eficiente. Premissa 2: João é honesto. Conclusão: João é eficiente. — VÁLIDO ✓</p></div>`,
+    map:{center:'Silogismos',branches:[{title:'📌 Estrutura',items:['Premissa 1 (maior)','Premissa 2 (menor)','Conclusão','Termo médio']},{title:'✅ Argumentos Válidos',items:['Modus Ponens: P→Q, P⊢Q','Modus Tollens: P→Q, ¬Q⊢¬P','Silogismo hipotético','Silogismo disjuntivo']},{title:'🎯 Quantificadores',items:['Todo A é B','Algum A é B','Nenhum A é B','Algum A não é B']},{title:'⚠️ Falácias',items:['Afirmação do consequente','Negação do antecedente','Generalização apressada']}]},
+    quiz:[
+      {q:'Premissa 1: Todo auditor fiscal conhece o CTN. Premissa 2: Maria é auditora fiscal. Conclusão:',opts:['a) Maria não conhece o CTN','b) Maria conhece o CTN','c) Algum auditor não conhece o CTN','d) Não é possível concluir nada'],ans:1,exp:'Modus Ponens: se Todo A é B (auditores conhecem CTN) e Maria é A (auditora), então Maria é B (conhece o CTN). Argumento válido.'},
+      {q:'Premissa 1: Se Pedro estudou, será aprovado. Pedro não estudou. Logo:',opts:['a) Pedro será aprovado','b) Pedro não será aprovado (conclusão válida)','c) Não é possível concluir','d) Pedro pode ou não ser aprovado'],ans:3,exp:'Negar o antecedente (P não estudou) não invalida a condicional. Pedro pode ser aprovado por outros motivos. Esta é uma falácia: negação do antecedente.'},
+      {q:'Modus Tollens: "Se chover, rua molha. Rua não molhou. Logo:',opts:['a) Choveu','b) Não choveu','c) Pode ter chovido','d) A conclusão é inválida'],ans:1,exp:'Modus Tollens: P→Q, ¬Q ⊢ ¬P. "Se choveu→molhou. Não molhou→não choveu". Argumento válido.'},
+    ]
+  },
+  'logico-2':{
+    text:`<h3>🔢 Sequências e Padrões</h3>
+<p>Questões de sequência pedem identificar a regra que governa uma série de elementos para determinar o próximo.</p>
+<div class="highlight"><p><strong>Tipos de Progressão:</strong><br>• <strong>PA (Progressão Aritmética):</strong> razão constante (soma). Ex: 2, 5, 8, 11… (razão = 3)<br>• <strong>PG (Progressão Geométrica):</strong> razão constante (multiplicação). Ex: 2, 6, 18, 54… (razão = 3)<br>• <strong>Fibonacci-like:</strong> cada termo = soma dos dois anteriores</p></div>
+<h3>Sequências Literais</h3>
+<p>Envolvem letras do alfabeto. Ex: A, C, E, G, ? → saltam 1 letra → próxima: I.</p>
+<h3>Dicas de Resolução</h3>
+<ul><li>Calcule as diferenças entre termos consecutivos</li><li>Se as diferenças não são constantes, calcule a diferença das diferenças</li><li>Verifique se é multiplicação/divisão</li><li>Busque padrões alternados (posições pares/ímpares)</li></ul>`,
+    map:{center:'Sequências e Padrões',branches:[{title:'📈 PA',items:['Razão constante','an = a1 + (n-1)r','Soma: n(a1+an)/2','Ex: 3,7,11,15 (r=4)']},{title:'📊 PG',items:['Razão constante (mult)','an = a1 × q^(n-1)','Ex: 2,6,18,54 (q=3)']},{title:'🔤 Literais',items:['Posição no alfabeto','Saltos regulares','Padrão alternado','A=1, B=2...Z=26']},{title:'🧩 Estratégias',items:['Diferença entre termos','Diferença das diferenças','Razão entre termos','Padrão par/ímpar']}]},
+    quiz:[
+      {q:'Qual o próximo número da sequência: 3, 7, 13, 21, 31, ?',opts:['a) 40','b) 43','c) 45','d) 41'],ans:1,exp:'Diferenças: 4, 6, 8, 10, 12. A diferença cresce de 2 em 2. Próximo: 31 + 12 = 43.'},
+      {q:'Qual o próximo número da PA: 5, 11, 17, 23, ?',opts:['a) 27','b) 29','c) 30','d) 31'],ans:1,exp:'PA com razão 6. 23 + 6 = 29.'},
+      {q:'Na sequência de letras A, D, G, J, ?, a próxima letra é:',opts:['a) L','b) M','c) N','d) K'],ans:1,exp:'As letras avançam 3 posições: A(1)→D(4)→G(7)→J(10)→M(13).'},
+      {q:'Qual o próximo número da PG: 2, 6, 18, 54, ?',opts:['a) 108','b) 162','c) 120','d) 144'],ans:1,exp:'PG com razão 3. 54 × 3 = 162.'},
+    ]
+  },
+  'logico-3':{
+    text:`<h3>⭕ Conjuntos e Diagramas de Euler-Venn</h3>
+<p>Questões de conjuntos aplicam operações de <strong>união (∪)</strong>, <strong>interseção (∩)</strong> e <strong>complemento (∁)</strong> para resolver problemas com grupos de pessoas ou elementos.</p>
+<div class="highlight"><p><strong>Fórmula do Princípio da Inclusão-Exclusão:</strong><br>|A ∪ B| = |A| + |B| − |A ∩ B|<br>Para três conjuntos: |A∪B∪C| = |A|+|B|+|C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|</p></div>
+<div class="example"><div class="example-label">📊 Exemplo Clássico</div><p>Em uma turma de 40 alunos: 25 estudam Direito, 20 estudam Tributário, 10 estudam ambos. Quantos estudam pelo menos uma disciplina? 25 + 20 − 10 = 35 alunos.</p></div>`,
+    map:{center:'Conjuntos',branches:[{title:'🔵 Operações',items:['União: A∪B (A ou B)','Interseção: A∩B (A e B)','Diferença: A−B','Complemento: A^c']},{title:'📐 Fórmulas',items:['|A∪B|=|A|+|B|−|A∩B|','Inclusão-Exclusão p/ 3','Diagrama de Venn','Tabela de dupla entrada']},{title:'🎯 Tipos de Questão',items:['Quantos só A?','Quantos A ou B?','Quantos nem A nem B?','Quantos A e B mas não C?']},{title:'⚡ Dica',items:['Montar o diagrama','Preencher de dentro p/ fora','Verificar o total','Cuidado com "pelo menos"']}]},
+    quiz:[
+      {q:'Em uma sala de 50 servidores: 30 falam inglês, 20 falam espanhol, 8 falam os dois. Quantos falam apenas inglês?',opts:['a) 22','b) 30','c) 12','d) 18'],ans:0,exp:'Apenas inglês = total inglês − ambos = 30 − 8 = 22.'},
+      {q:'Numa pesquisa com 100 contribuintes: 60 usam sistema A, 50 usam sistema B, 20 usam ambos. Quantos não usam nenhum?',opts:['a) 10','b) 15','c) 20','d) 30'],ans:0,exp:'Usam pelo menos um: 60 + 50 − 20 = 90. Nenhum: 100 − 90 = 10.'},
+      {q:'Se |A| = 40, |B| = 30 e |A∩B| = 10, então |A∪B| é:',opts:['a) 70','b) 60','c) 50','d) 80'],ans:1,exp:'|A∪B| = |A| + |B| − |A∩B| = 40 + 30 − 10 = 60.'},
+    ]
+  },
+  'logico-4':{
+    text:`<h3>🎲 Probabilidade e Análise Combinatória</h3>
+<p>A <strong>análise combinatória</strong> conta quantas maneiras existem de organizar ou escolher elementos. A <strong>probabilidade</strong> mede a chance de um evento ocorrer.</p>
+<div class="highlight"><p><strong>Fórmulas fundamentais:</strong><br>• <strong>Permutação:</strong> Pn = n! (ordem importa, sem repetição)<br>• <strong>Combinação:</strong> C(n,k) = n! / (k! × (n−k)!) (ordem não importa)<br>• <strong>Arranjo:</strong> A(n,k) = n! / (n−k)! (ordem importa, subconjunto)<br>• <strong>Probabilidade:</strong> P(A) = casos favoráveis / casos possíveis</p></div>
+<div class="example"><div class="example-label">💡 Exemplo</div><p>De 5 candidatos, de quantas formas podemos escolher 2 para uma comissão? C(5,2) = 5!/(2!×3!) = 10 formas.</p></div>`,
+    map:{center:'Probabilidade e Combinatória',branches:[{title:'🔢 Permutação',items:['Pn = n!','Ordem importa','Todos os elementos','Ex: anagramas']},{title:'🎯 Combinação',items:['C(n,k)=n!/k!(n-k)!','Ordem não importa','Subconjunto de k','Ex: comissões, grupos']},{title:'📊 Probabilidade',items:['P(A)=fav/possíveis','0 ≤ P(A) ≤ 1','P(A)+P(Ā)=1','P(A∪B)=P(A)+P(B)−P(A∩B)']},{title:'⚡ Dicas',items:['Identifique se ordem importa','Cuidado com "pelo menos"','Use complementar','Princípio multiplicativo']}]},
+    quiz:[
+      {q:'De quantas formas podemos organizar as letras da palavra "LEI"?',opts:['a) 3','b) 6','c) 9','d) 12'],ans:1,exp:'Permutação de 3 letras distintas: P3 = 3! = 3×2×1 = 6.'},
+      {q:'Um dado é lançado. A probabilidade de sair número par é:',opts:['a) 1/6','b) 1/3','c) 1/2','d) 2/3'],ans:2,exp:'Números pares: 2, 4, 6 (3 favoráveis). Total: 6. P = 3/6 = 1/2.'},
+      {q:'De 6 servidores, de quantas formas podemos escolher 2 para representar a equipe?',opts:['a) 12','b) 15','c) 30','d) 36'],ans:1,exp:'Combinação C(6,2) = 6!/(2!×4!) = (6×5)/(2×1) = 15. A ordem não importa.'},
+      {q:'Uma urna tem 4 bolas vermelhas e 6 azuis. A probabilidade de retirar uma vermelha é:',opts:['a) 1/4','b) 2/5','c) 1/2','d) 3/5'],ans:1,exp:'P = 4/10 = 2/5. Casos favoráveis: 4 bolas vermelhas. Total: 10 bolas.'},
+    ]
+  },
+};
+
+// =====================================================================
+// STATE
+// =====================================================================
+let state = {
+  user:null, xp:0, streak:1, lastAccess:null,
+  progress:{}, quizScores:{}, simuladosDone:0, totalAnswered:0, totalCorrect:0,
+  pet:null, // {name,color,shape,eyes,mouth,accessory,hunger,mood,lastFed}
+  currentDisc:null, currentTopic:null, currentTab:'text',
+  quiz:{questions:[],current:0,score:0,answered:false,timer:null,isDisc:false}
+};
+
+function loadState(){
+  try{const s=localStorage.getItem('agentepro_v3');if(s){const p=JSON.parse(s);state={...state,...p,quiz:{...state.quiz}};}}catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem('agentepro_v3',JSON.stringify({user:state.user,xp:state.xp,streak:state.streak,lastAccess:state.lastAccess,progress:state.progress,quizScores:state.quizScores,simuladosDone:state.simuladosDone,totalAnswered:state.totalAnswered,totalCorrect:state.totalCorrect,pet:state.pet}));}catch(e){}
+}
+
+// =====================================================================
+// PET SYSTEM
+// =====================================================================
+let petCfg = {color:'purple',shape:'round',eyes:'normal',mouth:'smile',accessory:'none'};
+
+function initPetCreator(){
+  // Colors
+  const colorDiv=document.getElementById('colorOptions');
+  PET_COLORS.forEach(c=>{
+    const sw=document.createElement('div');
+    sw.className='color-swatch'+(c.id===petCfg.color?' selected':'');
+    sw.style.background=c.fill;
+    sw.title=c.name;
+    sw.onclick=()=>{petCfg.color=c.id;document.querySelectorAll('.color-swatch').forEach(x=>x.classList.remove('selected'));sw.classList.add('selected');redrawPreview();};
+    colorDiv.appendChild(sw);
+  });
+  // Shapes
+  fillOptRow('shapeOptions',PET_SHAPES,'shape');
+  fillOptRow('eyesOptions',PET_EYES,'eyes');
+  fillOptRow('mouthOptions',PET_MOUTHS,'mouth');
+  fillOptRow('accessoryOptions',PET_ACCESSORIES,'accessory');
+  redrawPreview();
+}
+function fillOptRow(id,list,key){
+  const div=document.getElementById(id);
+  list.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn'+(item.id===petCfg[key]?' selected':'');
+    btn.textContent=item.name;
+    btn.onclick=()=>{petCfg[key]=item.id;div.querySelectorAll('.opt-btn').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');redrawPreview();};
+    div.appendChild(btn);
+  });
+}
+function redrawPreview(){drawPet(document.getElementById('petPreviewCanvas'),petCfg,160);}
+
+function savePet(){
+  const name=document.getElementById('petNameInput').value.trim()||'Tribu';
+  state.pet={...petCfg,name,hunger:100,mood:100,lastFed:Date.now()};
+  saveState();
+  showHome();
+}
+
+function petDecay(){
+  if(!state.pet)return;
+  const now=Date.now();
+  const lastFed=state.pet.lastFed||now;
+  const hoursSince=Math.min((now-lastFed)/(1000*3600),48);
+  // Decay: -2% per hour, max 100%, min 0
+  state.pet.hunger=Math.max(0,Math.min(100,100-hoursSince*2));
+  state.pet.mood=Math.max(0,Math.min(100,state.pet.mood||100));
+  // Also improve based on XP done today
+  if(state.pet.hunger<20) state.pet.mood=Math.max(0,state.pet.mood-5);
+}
+
+function feedPet(){
+  if(!state.pet)return;
+  state.pet.hunger=100;
+  state.pet.mood=Math.min(100,state.pet.mood+10);
+  state.pet.lastFed=Date.now();
+  saveState();
+  updatePetUI();
+  showSpeech(['Obrigado pela comida! 🍎','Estou cheio! ✨','Que delícia! Agora vamos estudar! 📚'][Math.floor(Math.random()*3)]);
+}
+
+function playWithPet(){
+  if(!state.pet)return;
+  state.pet.mood=Math.min(100,(state.pet.mood||100)+20);
+  saveState();
+  updatePetUI();
+  showSpeech(['Que divertido! 🎉','Adoro brincar! 🎮','Você é o melhor! ⭐'][Math.floor(Math.random()*3)]);
+}
+
+function petSpeak(){
+  if(!state.pet)return;
+  const p=state.pet;
+  const phrases=p.hunger>70&&p.mood>70?
+    ['Vamos estudar mais! 📚','Você vai passar! 🏆','Foco total! ⚡','Sigo junto na jornada! 🌟']:
+    p.hunger<30?
+    ['Tô com fome! 🍎','Me alimenta, por favor!','Preciso de energia…']:
+    ['Estou bem! 😊','Continue estudando! 📖','Não me abandone! 🥺'];
+  showSpeech(phrases[Math.floor(Math.random()*phrases.length)]);
+}
+
+function showSpeech(msg){
+  const el=document.getElementById('petSpeech');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+function updatePetUI(){
+  if(!state.pet)return;
+  petDecay();
+  const h=state.pet.hunger;
+  const m=state.pet.mood||100;
+  const hBar=document.getElementById('hungerBar');
+  const mBar=document.getElementById('moodBar');
+  if(hBar){hBar.style.width=h+'%';hBar.style.background=h>50?'var(--green)':h>25?'var(--gold)':'var(--red)';}
+  if(mBar){mBar.style.width=m+'%';mBar.style.background=m>50?'var(--purple)':m>25?'var(--gold)':'var(--red)';}
+  const hPct=document.getElementById('hungerPct');const mPct=document.getElementById('moodPct');
+  if(hPct)hPct.textContent=Math.round(h)+'%';
+  if(mPct)mPct.textContent=Math.round(m)+'%';
+  const msg=document.getElementById('petStatusMsg');
+  if(msg){
+    if(h<20)msg.textContent='⚠️ Estou com muita fome! Estude e me alimente!';
+    else if(m<30)msg.textContent='😢 Estou triste… vamos estudar juntos?';
+    else if(h>80&&m>80)msg.textContent='🎉 Estou ótimo! Continue assim campeão(ã)!';
+    else msg.textContent='😊 Estou bem! Continue estudando!';
+  }
+  // Draw pets
+  const worldCanvas=document.getElementById('worldPetCanvas');
+  if(worldCanvas)drawPet(worldCanvas,state.pet,120);
+  const miniCanvas=document.getElementById('petMiniCanvas');
+  if(miniCanvas)drawPet(miniCanvas,state.pet,28);
+}
+
+// =====================================================================
+// WORLD
+// =====================================================================
+function showPetWorld(){
+  showScreen('pet-world');
+  document.getElementById('worldPetName').textContent=state.pet?state.pet.name:'Pet';
+  document.getElementById('infoPetName').textContent=(state.pet?state.pet.name:'Pet')+" 🐾";
+  // Stars
+  const starDiv=document.getElementById('worldStars');
+  starDiv.innerHTML='';
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div');
+    d.style.cssText=`position:absolute;width:${Math.random()*3}px;height:${Math.random()*3}px;background:white;border-radius:50%;top:${Math.random()*100}%;left:${Math.random()*100}%;opacity:${Math.random()*0.8+0.2};animation:twinkle ${2+Math.random()*4}s infinite ${Math.random()*3}s`;
+    starDiv.appendChild(d);
+  }
+  // Particles
+  const scene=document.querySelector('.world-scene');
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');
+    const colors=['#a78bfa','#22d3ee','#f4b942','#34d399','#f472b6'];
+    p.className='floating-particle';
+    p.style.cssText=`left:${Math.random()*100}%;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*5}s`;
+    scene.appendChild(p);
+  }
+  updatePetUI();
+  petSpeak();
+}
+
+// =====================================================================
+// UTILS
+// =====================================================================
+function daysUntilProva(){const p=new Date('2026-05-31');const n=new Date();return Math.max(0,Math.ceil((p-n)/86400000));}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function addXP(amount){
+  state.xp+=amount;
+  if(state.pet)state.pet.mood=Math.min(100,(state.pet.mood||100)+2);
+  document.getElementById('xpDisplay').textContent=state.xp;
+  document.getElementById('statXP').textContent=state.xp;
+  updateLevel();saveState();
+}
+function updateLevel(){
+  const levels=['Recruta Fiscal','Auxiliar Tributário','Agente Jr.','Agente Pleno','Agente Sr.','Especialista Fiscal','Mestre Tributário'];
+  const lvl=Math.min(Math.floor(state.xp/200),levels.length-1);
+  const el=document.getElementById('userLevel');
+  if(el)el.textContent=`⭐ Nível ${lvl+1} — ${levels[lvl]}`;
+}
+function confetti(){
+  const colors=['#f4b942','#22d3ee','#34d399','#a78bfa','#f87171'];
+  for(let i=0;i<60;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDuration=(1.5+Math.random()*2)+'s';
+    el.style.animationDelay=Math.random()*0.8+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+
+// =====================================================================
+// SPLASH
+// =====================================================================
+function runSplash(){
+  document.getElementById('splashDays').textContent=daysUntilProva();
+  const msgs=['Carregando conteúdo...','Acordando seu pet...','Organizando disciplinas...','Quase pronto!'];
+  let pct=0,mi=0;
+  const bar=document.getElementById('loadBar');
+  const txt=document.getElementById('loadText');
+  const iv=setInterval(()=>{
+    pct+=Math.random()*8+4;
+    if(pct>=100){pct=100;clearInterval(iv);setTimeout(()=>showScreen('login'),400);}
+    bar.style.width=pct+'%';
+    if(pct>mi*25+25){txt.textContent=msgs[Math.min(mi,msgs.length-1)];mi++;}
+  },80);
+}
+
+// =====================================================================
+// LOGIN
+// =====================================================================
+function doLogin(){
+  const name=document.getElementById('userName').value.trim()||'Estudante';
+  const email=document.getElementById('userEmail').value.trim();
+  state.user={name,email};
+  state.streak=state.streak||1;
+  // Streak logic
+  const today=new Date().toDateString();
+  if(state.lastAccess&&state.lastAccess!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    if(state.lastAccess===yesterday)state.streak++;
+    else state.streak=1;
+  }
+  state.lastAccess=today;
+  saveState();
+  if(!state.pet){initPetCreator();showScreen('pet-creator');} else{showHome();}
+}
+
+// =====================================================================
+// HOME
+// =====================================================================
+function showHome(){
+  showScreen('home');
+  document.getElementById('displayName').textContent=state.user?.name||'Estudante';
+  document.getElementById('userAvatar').textContent=(state.user?.name||'?')[0].toUpperCase();
+  document.getElementById('homeDays').textContent=daysUntilProva();
+  document.getElementById('xpDisplay').textContent=state.xp;
+  document.getElementById('streakDisplay').textContent=state.streak;
+  if(state.pet)document.getElementById('petMiniName').textContent=state.pet.name;
+  updateLevel();renderStats();renderDisciplines();
+  updatePetUI();
+}
+
+function renderStats(){
+  const total=DISCIPLINES.reduce((a,d)=>a+d.topics_list.length,0);
+  const done=Object.keys(state.progress).length;
+  const pct=Math.round(done/total*100);
+  document.getElementById('overallBar').style.width=pct+'%';
+  document.getElementById('overallPct').textContent=pct+'% concluído';
+  document.getElementById('overallTopics').textContent=done+'/'+total+' temas';
+  document.getElementById('statSimulados').textContent=state.simuladosDone;
+  const acc=state.totalAnswered>0?Math.round(state.totalCorrect/state.totalAnswered*100):0;
+  document.getElementById('statAcertos').textContent=acc+'%';
+  document.getElementById('statXP').textContent=state.xp;
+}
+
+function renderDisciplines(){
+  const grid=document.getElementById('disciplinesGrid');
+  grid.innerHTML='';
+  DISCIPLINES.forEach((d,di)=>{
+    const total=d.topics_list.length;
+    const done=d.topics_list.filter((_,ti)=>state.progress[d.id+'-'+ti]).length;
+    const pct=Math.round(done/total*100);
+    const card=document.createElement('div');
+    card.className='disc-card fade-in';
+    card.style.cssText=`animation-delay:${di*0.07}s;position:relative`;
+    card.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:28px">${d.icon}</span>
+        ${d.badge?`<span style="position:static;background:var(--green);color:#0a0e1a;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px">${d.badge}</span>`:''}
+      </div>
+      <div class="disc-name">${d.name}</div>
+      <div class="disc-topics">${d.topics}</div>
+      <div class="disc-bar-wrap"><div class="disc-bar" style="width:${pct}%;background:${d.barColor}"></div></div>
+      <div class="disc-meta"><span>${done}/${total} temas</span><span>${pct}%</span></div>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted)">${d.weight}</div>
+    `;
+    card.onclick=()=>showDisc(d.id);
+    grid.appendChild(card);
+  });
+}
+
+// =====================================================================
+// DISCIPLINE
+// =====================================================================
+function showDisc(discId){
+  state.currentDisc=discId||state.currentDisc;
+  const disc=DISCIPLINES.find(d=>d.id===state.currentDisc);
+  document.getElementById('discTitle').textContent=disc.icon+' '+disc.name;
+  document.getElementById('discSub').textContent=disc.topics_list.length+' temas · Simulado disponível';
+  showScreen('discipline');
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderTopics();
+}
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(tab==='topics')renderTopics();else renderDiscQuiz();
+}
+function renderTopics(){
+  const disc=DISCIPLINES.find(d=>d.id===state.currentDisc);
+  const body=document.getElementById('discBody');
+  body.innerHTML='<div class="topics-list">'+disc.topics_list.map((t,i)=>{
+    const key=disc.id+'-'+i;
+    const done=state.progress[key];
+    const hasCnt=!!CONTENT[key];
+    return `<div class="topic-item${done?' completed':''}" onclick="${hasCnt?`showContent('${disc.id}',${i})`:'void(0)'}">
+      <div class="topic-left">
+        <div class="topic-num${done?' done':''}">${done?'✓':(i+1)}</div>
+        <div><div class="topic-name">${t.icon} ${t.name}</div><div class="topic-sub">${t.sub}${!hasCnt?' · Em breve':''}</div></div>
+      </div>
+      <div class="topic-arrow">${hasCnt?'›':'⏳'}</div>
+    </div>`;
+  }).join('')+'</div>';
+}
+function renderDiscQuiz(){
+  const disc=DISCIPLINES.find(d=>d.id===state.currentDisc);
+  const allQ=[];
+  disc.topics_list.forEach((_,i)=>{const c=CONTENT[disc.id+'-'+i];if(c&&c.quiz)c.quiz.forEach(q=>allQ.push({...q}));});
+  if(allQ.length===0){document.getElementById('discBody').innerHTML='<div style="text-align:center;padding:48px;color:var(--muted)">📖 Complete os temas para liberar o simulado completo!</div>';return;}
+  startQuiz(allQ,true);
+}
+
+// =====================================================================
+// CONTENT
+// =====================================================================
+function showContent(discId,topicIdx){
+  const key=discId+'-'+topicIdx;
+  const content=CONTENT[key];
+  const disc=DISCIPLINES.find(d=>d.id===discId);
+  const topic=disc.topics_list[topicIdx];
+  if(!content){alert('Conteúdo em desenvolvimento! Em breve 🚀');return;}
+  state.currentTopic={discId,topicIdx,key};
+  state.currentTab='text';
+  document.getElementById('contentTitle').textContent=topic.icon+' '+topic.name;
+  document.getElementById('contentSub').textContent=disc.name+' · '+topic.sub;
+  showScreen('content-view');
+  renderContentArea();
+  if(!state.progress[key]){state.progress[key]='read';addXP(10);saveState();}
+}
+function switchContentTab(tab){
+  state.currentTab=tab;
+  document.querySelectorAll('.content-tab').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderContentArea();
+}
+function renderContentArea(){
+  const{key}=state.currentTopic;
+  const content=CONTENT[key];
+  const area=document.getElementById('contentArea');
+  area.innerHTML='';area.classList.remove('fade-in');void area.offsetWidth;area.classList.add('fade-in');
+  if(state.currentTab==='text'){
+    area.innerHTML=`<div class="prose">${content.text}</div>`;
+  }else if(state.currentTab==='map'){
+    const m=content.map;
+    area.innerHTML=`<div class="mindmap"><div class="mindmap-center">${m.center}</div><div class="mindmap-branches">${m.branches.map(b=>`<div class="branch"><div class="branch-title">${b.title}</div><div class="branch-items">${b.items.map(it=>`<div class="branch-item">• ${it}</div>`).join('')}</div></div>`).join('')}</div></div>`;
+  }else{
+    startMiniQuiz(content.quiz,key);
+  }
+}
+
+// =====================================================================
+// QUIZ ENGINE
+// =====================================================================
+function startMiniQuiz(questions,key){
+  const area=document.getElementById('contentArea');
+  state.quiz={questions,current:0,score:0,answered:false,key,isDisc:false};
+  renderQuestion(area);
+}
+function startQuiz(questions,isDisc){
+  const shuffled=questions.sort(()=>Math.random()-0.5).slice(0,10);
+  state.quiz={questions:shuffled,current:0,score:0,answered:false,isDisc};
+  state.simuladosDone++;saveState();
+  renderQuestion(document.getElementById('discBody'));
+}
+function renderQuestion(container){
+  const q=state.quiz;
+  if(q.current>=q.questions.length){renderResults(container);return;}
+  const curr=q.questions[q.current];
+  const total=q.questions.length;
+  container.innerHTML=`
+    <div class="quiz-header-bar">
+      <div class="quiz-progress-text">Questão ${q.current+1} de ${total}</div>
+      <div class="quiz-timer" id="quizTimer">⏱ ${total*30}s</div>
+    </div>
+    <div class="quiz-progress-bar-wrap"><div class="quiz-progress-bar" style="width:${q.current/total*100}%"></div></div>
+    <div class="question-card">
+      <div class="question-num">Questão ${q.current+1}</div>
+      <div class="question-text">${curr.q}</div>
+      <div class="options">${curr.opts.map((o,i)=>`<button class="option" onclick="selectOption(this,${i})" data-idx="${i}"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join('')}</div>
+      <div class="explanation" id="explanation">💡 <strong>Comentário:</strong> ${curr.exp}</div>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Próxima →</button>`;
+  let timeLeft=total*30;
+  clearInterval(state.quiz.timer);
+  state.quiz.timer=setInterval(()=>{
+    timeLeft--;
+    const el=document.getElementById('quizTimer');
+    if(el){el.textContent=`⏱ ${timeLeft}s`;el.style.color=timeLeft<15?'var(--red)':'#f87171';}
+    if(timeLeft<=0){clearInterval(state.quiz.timer);if(!state.quiz.answered)autoSkip();}
+  },1000);
+}
+function selectOption(btn,idx){
+  if(state.quiz.answered)return;
+  state.quiz.answered=true;clearInterval(state.quiz.timer);
+  const curr=state.quiz.questions[state.quiz.current];
+  document.querySelectorAll('.option').forEach((o,i)=>{if(i===curr.ans)o.classList.add('correct');});
+  if(idx===curr.ans){state.quiz.score++;state.totalCorrect++;addXP(15);}else addXP(2);
+  if(idx!==curr.ans)btn.classList.add('wrong');
+  state.totalAnswered++;saveState();
+  document.getElementById('explanation').classList.add('show');
+  const nb=document.getElementById('btnNext');if(nb)nb.classList.add('show');
+}
+function autoSkip(){
+  if(!state.quiz.answered){
+    state.quiz.answered=true;state.totalAnswered++;
+    const curr=state.quiz.questions[state.quiz.current];
+    const opts=document.querySelectorAll('.option');
+    if(opts[curr.ans])opts[curr.ans].classList.add('correct');
+    const exp=document.getElementById('explanation');if(exp)exp.classList.add('show');
+    const nb=document.getElementById('btnNext');if(nb)nb.classList.add('show');
+  }
+}
+function nextQuestion(){
+  state.quiz.current++;state.quiz.answered=false;
+  const container=state.quiz.isDisc?document.getElementById('discBody'):document.getElementById('contentArea');
+  renderQuestion(container);
+}
+function renderResults(container){
+  clearInterval(state.quiz.timer);
+  const{score,questions}=state.quiz;
+  const total=questions.length;
+  const pct=Math.round(score/total*100);
+  const emoji=pct>=80?'🏆':pct>=60?'😊':pct>=40?'😅':'📚';
+  const msg=pct>=80?'Excelente! Continue assim!':pct>=60?'Bom resultado! Revise os erros.':pct>=40?'Precisa reforçar o tema.':'Revise o conteúdo e tente novamente!';
+  if(score===total)confetti();
+  const xpGained=score*15;
+  // Feed pet a bit for studying
+  if(state.pet){state.pet.mood=Math.min(100,(state.pet.mood||100)+score*2);state.pet.hunger=Math.min(100,(state.pet.hunger||0)+10);saveState();}
+  if(state.currentTopic&&state.currentTopic.key){state.progress[state.currentTopic.key]='quizDone';saveState();}
+  container.innerHTML=`<div class="results-card fade-in">
+    <div class="results-emoji">${emoji}</div>
+    <div class="results-score">${pct}%</div>
+    <div class="results-label">${msg}</div>
+    <div class="results-breakdown">
+      <div class="rb-item"><div class="rb-num" style="color:var(--green)">${score}</div><div class="rb-lbl">Acertos</div></div>
+      <div class="rb-item"><div class="rb-num" style="color:var(--red)">${total-score}</div><div class="rb-lbl">Erros</div></div>
+      <div class="rb-item"><div class="rb-num" style="color:var(--cyan)">${total}</div><div class="rb-lbl">Total</div></div>
+    </div>
+    <div class="xp-gained">⚡ +${xpGained} XP conquistados! ${state.pet?'Seu pet ficou mais feliz! 🐾':''}</div>
+    <button class="btn-home" onclick="${state.quiz.isDisc?'showDisc()':'showContent(state.currentTopic.discId,state.currentTopic.topicIdx)'}">↩ Voltar</button>
+    <button class="btn-retry" onclick="${state.quiz.isDisc?'renderDiscQuiz()':'renderContentArea()'}">🔄 Tentar novamente</button>
+  </div>`;
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+window.addEventListener('DOMContentLoaded',()=>{
+  loadState();
+  // Add star animation keyframe dynamically
+  const style=document.createElement('style');
+  style.textContent=`@keyframes twinkle{0%,100%{opacity:0.2}50%{opacity:1}}`;
+  document.head.appendChild(style);
+  runSplash();
+  if(state.user){
+    document.getElementById('displayName').textContent=state.user.name;
+    document.getElementById('userAvatar').textContent=state.user.name[0].toUpperCase();
+    document.getElementById('xpDisplay').textContent=state.xp;
+    document.getElementById('streakDisplay').textContent=state.streak;
+    updateLevel();
+  }
+});
+</script>
+</body>
+</html>
